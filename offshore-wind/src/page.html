@@ -15,13 +15,13 @@
                padding: 4px 18px 8px; border-radius: 12px; background: #06121f; border: 3px solid #b9c9d9; opacity: 0; }
       .label.power { border-color: #ffc247; color: #ffd582; }
       /* inside the area Reels and Shorts leave clear */
-      #captionBox { position: absolute; left: 130px; width: 640px; bottom: 690px; display: flex; justify-content: center; }
+      #captionBox { position: absolute; left: 130px; width: 640px; bottom: 520px; display: flex; justify-content: center; }
       #caption { direction: rtl; text-align: center; font-size: 40px; font-weight: 700; line-height: 1.55; padding: 10px 22px 14px;
                  border-radius: 16px; background: #04101c; color: #fff; text-wrap: balance; }
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="59.7" data-width="1080" data-height="1920">
+    <div id="root" data-composition-id="main" data-start="0" data-duration="59.89" data-width="1080" data-height="1920">
       <canvas id="view" width="1080" height="1920"></canvas>
       <svg id="overlay" viewBox="0 0 1080 1920"></svg>
       <div id="fade"></div>
@@ -34,7 +34,7 @@
       window.__hf.buildReady = window.__hf.buildReady || {};
       window.__hf.buildReady.scene = new Promise((resolve) => (window.__sceneReady = resolve));
       const timeline = gsap.timeline({ paused: true });
-      timeline.to({}, { duration: 59.7 });
+      timeline.to({}, { duration: 59.89 });
       window.__timelines = window.__timelines || {};
       window.__timelines.main = timeline;
     </script>

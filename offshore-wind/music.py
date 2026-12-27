@@ -2,7 +2,7 @@
 import sys, wave
 import numpy as np
 
-SR, LENGTH = 48000, 59.7
+SR, LENGTH = 48000, 59.89
 BAR = 60 / 72 * 4  # 72 bpm
 rng = np.random.default_rng(7)
 # Dmaj9, Bm7, Gmaj7, Asus2 (MIDI notes)

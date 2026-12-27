@@ -1,6 +1,6 @@
 # Offshore wind explainer
 
-59.7 s vertical (1080x1920, 30 fps) explainer in Persian, Three.js rendered
+59.89 s vertical (1080x1920, 30 fps) explainer in Persian, Three.js rendered
 with HyperFrames. Simplified schematic.
 
     npm install
