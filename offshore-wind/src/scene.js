@@ -28,6 +28,26 @@ const CAPTIONS = [
   [53.63, 55.79, "پست ساحلی هم برق رو وارد شبکه می‌کنه."],
 ];
 
+// The shots and cues below are written in "cue time". KEYS pins that clock to the
+// recording as [seconds in the film, cue time], at the start and end of each phrase,
+// so a new take only needs a new table.
+const DURATION = 59.7;
+const KEYS = [
+  [0, 0], [0.3, 0.3], [2.69, 2.8], [3.57, 3.6], [6.84, 7.05],
+  [7.39, 7.75], [12.42, 12.05], [13.53, 12.85], [17.07, 15.92],
+  [17.62, 16.62], [22.59, 21.86], [23.59, 22.56], [26.01, 24.84],
+  [26.56, 25.54], [34.23, 32.43], [35.07, 33.52], [36.73, 35.24],
+  [37.28, 35.94], [39.8, 38.46], [41.09, 39.24], [46.95, 45.13],
+  [47.5, 45.83], [51.09, 49.17], [52.06, 49.93], [55.46, 52.77], [56.29, 53.63], [58.66, 55.79],
+  [DURATION, 57],
+];
+const cueTime = (s) => {
+  const i = Math.max(1, KEYS.findIndex(([a]) => a >= s));
+  const [a0, c0] = KEYS[i - 1];
+  const [a1, c1] = KEYS[i];
+  return c0 + ((c1 - c0) * (s - a0)) / (a1 - a0);
+};
+
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const ramp = (t, a, b) => clamp01((t - a) / (b - a));
 const ease = (x) => x * x * (3 - 2 * x);
@@ -217,6 +237,7 @@ electric.add(...pulses);
 // ---- shot 6: the wind farm and the route to shore -----------------------
 const farm = makeScene(0x123a5e);
 const farmRotors = [];
+const SHORE = 9; // z of the onshore substation
 {
   const water = new THREE.Mesh(new THREE.PlaneGeometry(400, 260), std(0x0e4a72, { transparent: true, opacity: 0.28 }));
   water.rotation.x = -Math.PI / 2;
@@ -235,7 +256,6 @@ for (const [x, z] of sites) {
   farmRotors.push(t.rotor);
 }
 const STATION = [0, -4];
-const SHORE = 9;
 for (const dx of [-1.2, 1.2]) for (const dz of [-0.9, 0.9]) {
   farm.add(strut(new THREE.Vector3(dx, -1.6, -4 + dz), new THREE.Vector3(dx, 1.2, -4 + dz), 0.16, std(0xe0b64a)));
 }
@@ -264,7 +284,7 @@ const arrayRoutes = [
   farm.add(hot);
   return hot;
 });
-const exportPts = [[0, onBed, -4], [0, onBed, 0], [-3, onBed, 3], [-3, 0.75, SHORE - 4.8], [-1.8, 0.75, SHORE - 1]];
+const exportPts = [[0, onBed, -4], [0, onBed, 0], [-3, onBed, 2.4], [-3, 0.75, SHORE - 5.1], [-1.8, 0.75, SHORE - 1]];
 farm.add(tube(exportPts, 0.16, flat(0x5d7a96)));
 const exportHot = tube(exportPts, 0.3, flat(POWER));
 const gridHot = tube([[1.8, 3.15, SHORE], [6.5, 4.9, SHORE], [12, 4.9, SHORE], [20, 4.7, SHORE]], 0.13, flat(POWER), 0.5);
@@ -289,18 +309,18 @@ const LABELS = [
   [10.2, 12.4, "نیروی بَرا", [690, 420], () => [-0.3, 3.9, 0.4]],
   [18.4, 25.19, "روتور (چرخان)", [700, 320], () => rot(4.7, -0.9)],
   [22.6, 25.19, "استاتور (ثابت)", [260, 320], () => [-1.8, 1.9, 0.7]],
-  [25.9, 35.6, "آهن‌ربا (چرخان)", [300, 310], () => rot(4.3, 0.2)],
+  [25.9, 35.6, "آهن‌ربا (چرخان)", [300, 335], () => rot(4.3, 0.2)],
   [25.9, 35.6, "سیم‌پیچ (ثابت)", [680, 800], () => [0, 3.25, 0.85]],
   [30.6, 35.6, "ولتاژ متناوب", [450, 880], null, true],
   [35.8, 45.48, "ژنراتور", [250, 0], () => [-1.25, 7.4, 0], true],
   [35.95, 45.48, "مبدل", [250, 0], () => [-1.6, 4.3, 0], true],
   [39.3, 45.48, "ترانسفورماتور", [250, 0], () => [-1.6, 1.0, 0], true],
   [43.0, 45.48, "کابل به کف دریا", [250, 0], () => [0, -2.3, 0.3], true],
-  [46.2, 57, "توربین‌ها", [220, 360], () => [-10, 7, -25]],
-  [47.6, 57, "پست دریایی", [250, 0], () => [-1.9, 2.4, -4], true],
-  [50.2, 57, "کابل انتقال", [650, 0], () => [-1.5, onBed, 1.5], true],
-  [53.7, 57, "پست ساحلی", [260, 0], () => [-2.6, 1.6, SHORE], true],
-  [54.6, 57, "شبکه‌ی برق", [650, 0], () => [6.5, 5.2, SHORE], true],
+  [46.2, 99, "توربین‌ها", [220, 360], () => [-10, 7, -25]],
+  [47.6, 99, "پست دریایی", [250, 0], () => [-1.9, 2.4, -4], true],
+  [50.2, 99, "کابل انتقال", [650, 0], () => [-1.5, onBed, 1.5], true],
+  [53.7, 99, "پست ساحلی", [260, 0], () => [-2.6, 1.6, SHORE], true],
+  [54.6, 99, "شبکه‌ی برق", [650, 0], () => [6.5, 5.2, SHORE], true],
 ].map(([from, to, text, at, anchor, power]) => {
   const el = document.createElement("div");
   el.className = power ? "label power" : "label";
@@ -330,7 +350,8 @@ const SLOW = 0.22;
 const genAt = (t) => (t < CUTS[3] ? spin(t) : spin(CUTS[3]) - SLOW * (t - CUTS[3]));
 const voltage = (t) => Math.sin((POLES / 2) * genAt(t));
 
-function renderAt(t) {
+function renderAt(seconds) {
+  const t = cueTime(Math.min(seconds, DURATION));
   let scene;
   hero.rotor.rotation.z = spin(t);
   if (t < CUTS[1]) {
@@ -367,7 +388,7 @@ function renderAt(t) {
     });
   } else if (t < CUTS[5]) {
     scene = electric;
-    look(new THREE.Vector3(0, 0, 48), new THREE.Vector3(0, 0, 0), 30, 120);
+    look(new THREE.Vector3(0, 0, 48), new THREE.Vector3(0, 0, 0), 30, 90);
     const k = [ramp(t, 35.9, 36.8), ramp(t, 38.0, 39.4), ramp(t, 41.8, 44.6)];
     paths.forEach((p, i) => reveal(p, k[i]));
     pulses.forEach((m, i) => {
@@ -378,7 +399,7 @@ function renderAt(t) {
     });
   } else {
     scene = farm;
-    look(new THREE.Vector3(20, 58, 56), new THREE.Vector3(0, 0, -9), 34, 290);
+    look(new THREE.Vector3(26, 74, 74), new THREE.Vector3(0, 0, -9), 34, 310);
     for (const r of farmRotors) r.rotation.z = spin(t);
     const a = ramp(t, 46.0, 48.6);
     arrayRoutes.forEach((p) => reveal(p, a));
