@@ -1,0 +1,20 @@
+{
+  "name": "speaker-shot",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "npm run build && hyperframes preview",
+    "check": "npm run build && hyperframes check",
+    "render": "npm run build && hyperframes render --fps 30 --quality high -o renders/speaker.mp4"
+  },
+  "dependencies": {
+    "gsap": "3.15.0",
+    "three": "0.188.0",
+    "vazirmatn": "^33.0.3"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "hyperframes": "0.10.79"
+  }
+}

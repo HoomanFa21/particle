@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fa">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "Vazir";
+        src: url("assets/fonts/Vazirmatn.woff2") format("woff2");
+        font-weight: 100 900;
+        font-display: block;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #0d1117; }
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        font-family: "Vazir", sans-serif;
+        color: #eef2f7;
+        background: radial-gradient(ellipse 90% 55% at 50% 50%, #253041 0%, #0d1117 100%);
+      }
+      #view, #leaders { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+      .head { position: absolute; left: 0; width: 1080px; text-align: center; direction: rtl; }
+      #title { top: 150px; font-size: 76px; font-weight: 800; }
+      #subtitle { top: 272px; font-size: 42px; font-weight: 500; color: #ffb36b; }
+      .label {
+        position: absolute;
+        direction: rtl;
+        white-space: nowrap;
+        transform: translate(-50%, -50%);
+        font-size: 36px;
+        font-weight: 700;
+        padding: 6px 20px 10px;
+        border-radius: 14px;
+        background: #0d1117;
+        border: 3px solid;
+      }
+      .moving { border-color: #ff9a4a; color: #ffc08a; }
+      .fixed { border-color: #7f93ad; color: #c3d0e0; }
+      #gauge { position: absolute; left: 240px; top: 1590px; width: 600px; height: 190px; direction: rtl; }
+      #track { position: absolute; left: 0; top: 52px; width: 600px; height: 6px; background: #3a475a; border-radius: 3px; }
+      #zero { position: absolute; left: 298px; top: 32px; width: 4px; height: 46px; background: #7f93ad; }
+      #knob { position: absolute; left: 278px; top: 33px; width: 44px; height: 44px; border-radius: 22px; background: #ff9a4a; }
+      .dir { position: absolute; top: 90px; font-size: 34px; font-weight: 700; color: #c3d0e0; }
+      #back { left: 0; }
+      #front { right: 0; }
+      #note { position: absolute; left: 0; top: 148px; width: 600px; text-align: center; font-size: 28px; color: #93a3ba; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="8" data-width="1080" data-height="1920">
+      <canvas id="view" width="1080" height="1920"></canvas>
+      <svg id="leaders" viewBox="0 0 1080 1920"></svg>
+      <div id="title" class="head">داخل یک اسپیکر</div>
+      <div id="subtitle" class="head">سیم‌پیچ و مخروط با هم حرکت می‌کنند</div>
+      <div id="l-surround" class="label fixed">لبه‌ی انعطاف‌پذیر</div>
+      <div id="l-cone" class="label moving">مخروط</div>
+      <div id="l-cap" class="label moving">درپوش گردگیر</div>
+      <div id="l-coil" class="label moving">سیم‌پیچ</div>
+      <div id="l-magnet" class="label fixed">آهن‌ربا (ثابت)</div>
+      <div id="l-frame" class="label fixed">بدنه (ثابت)</div>
+      <div id="gauge">
+        <div id="track"></div>
+        <div id="zero"></div>
+        <div id="knob"></div>
+        <div id="back" class="dir">عقب</div>
+        <div id="front" class="dir">جلو</div>
+        <div id="note">حرکت آهسته؛ دامنه برای وضوح بزرگ‌تر شده</div>
+      </div>
+    </div>
+    <script>
+      // The timeline carries the duration; the 3D scene draws from hf-seek.
+      // buildReady holds the first capture until the module has built the scene.
+      window.__hf = window.__hf || {};
+      window.__hf.buildReady = window.__hf.buildReady || {};
+      window.__hf.buildReady.scene = new Promise((resolve) => (window.__sceneReady = resolve));
+      const timeline = gsap.timeline({ paused: true });
+      timeline.to({}, { duration: 8 });
+      window.__timelines = window.__timelines || {};
+      window.__timelines.main = timeline;
+    </script>
+    <script type="importmap">{ "imports": { "three": "./assets/vendor/three.module.js" } }</script>
+    <script type="module" src="assets/scene.js"></script>
+  </body>
+</html>
