@@ -26,3 +26,5 @@ labels and camera follow. Phrase ends are where the last sound has died away.
 
 `./mix.sh` lays the original music bed (`music.py`, needs numpy) under the voice without
 re-rendering the picture. `MUSIC_LUFS=-28 ./mix.sh` makes the bed quieter; the default is -25.5.
+
+`npm run build && node cover.mjs` makes the Instagram cover (`renders/cover.png`) from the same models.

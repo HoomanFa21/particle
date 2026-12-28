@@ -116,6 +116,7 @@ const track = (() => {
     return PATH[i][1].map((v, d) => a * v + b * h * m[i][d] + c * PATH[i + 1][1][d] + e * h * m[i + 1][d]);
   };
 })();
+let still = null; // [position, target, fov] for a cover, instead of the camera path
 const LIFT = 170; // subject sits above the caption band
 const target = new THREE.Vector3();
 function look(pos, to, fov, near) {
@@ -295,7 +296,7 @@ function renderSection(t) {
 }
 
 function renderMain(t, s) {
-  const c = track(t);
+  const c = still ?? track(t);
   const dist = Math.hypot(c[0] - c[3], c[1] - c[4], c[2] - c[5]);
   look(c.slice(0, 3), c.slice(3, 6), c[6], Math.min(1, Math.max(0.12, dist * 0.04)));
   aim(mainLights, target);
@@ -420,6 +421,13 @@ function renderAt(seconds) {
 }
 
 window.addEventListener("hf-seek", (e) => renderAt(e.detail.time * SPEED));
+window.__cover = (cue, view) => {
+  let s = 0;
+  while (s < DURATION && cueTime(s) < cue) s += 0.01;
+  still = view;
+  renderAt(s);
+  still = null;
+};
 window.__renderAt = renderAt;
 renderAt(0);
 window.__sceneReady();
