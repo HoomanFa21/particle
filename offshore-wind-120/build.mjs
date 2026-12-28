@@ -16,9 +16,9 @@ const audio = existsSync("voiceover.wav")
 if (audio) copyFileSync("voiceover.wav", "assets/voiceover.wav");
 writeFileSync("index.html", readFileSync("src/page.html", "utf8").replace("<!--audio-->", audio).replaceAll("__LENGTH__", LENGTH));
 await build({
-  entryPoints: ["src/scene.js"],
+  entryPoints: ["src/scene.js", "src/cover.js"],
   bundle: true,
   format: "esm",
   external: ["three"],
-  outfile: "assets/scene.js",
+  outdir: "assets",
 });
