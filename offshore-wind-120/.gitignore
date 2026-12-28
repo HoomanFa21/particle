@@ -1,0 +1,8 @@
+node_modules/
+assets/
+renders/
+snapshots/
+.hyperframes/
+# the creator recording stays out of git
+voiceover.*
+index.html
