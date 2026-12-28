@@ -19,3 +19,6 @@ The recording stays out of git. `node voice.mjs recording.mp3` lays it into the 
 as `voiceover.wav`: it only opens extra room inside existing pauses and sets the level. For
 a new take, update `START`, `PAUSES` and the phrase times in `src/timeline.js`; captions,
 labels and camera follow. Phrase ends are where the last sound has died away.
+
+`./mix.sh` lays the original music bed (`music.py`, needs numpy) under the voice without
+re-rendering the picture. `MUSIC_LUFS=-28 ./mix.sh` makes the bed quieter; the default is -25.5.
