@@ -3,7 +3,7 @@ import sys, wave
 import numpy as np
 
 SR, LENGTH = 48000, float(sys.argv[2])
-BAR = LENGTH / 36  # the film is exactly 36 bars: 72 bpm at 120 s, 76 at 113 s
+BAR = LENGTH / 36  # the film is exactly 36 bars: 72 bpm at 120 s, 79 at 109 s
 rng = np.random.default_rng(7)
 # MIDI notes, bass first
 D, BM = [50, 57, 61, 64, 66], [47, 54, 57, 62, 66]

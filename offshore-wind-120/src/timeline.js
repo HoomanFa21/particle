@@ -3,7 +3,7 @@ export const DURATION = 120;
 
 // The finished film plays all of this slightly faster, voice and picture together. Times
 // below are at the original pace; LENGTH is the running time after the speed-up.
-export const LENGTH = 113;
+export const LENGTH = 109;
 export const SPEED = DURATION / LENGTH;
 
 // How the recording is laid into the film: it starts at START (s into the recording) and

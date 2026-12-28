@@ -15,8 +15,8 @@ Conceptual model, not a simulation.
 - `src/world.js`, `src/turbine.js`, `src/generator.js`: the models.
 - `src/look.js`: palette, light, sea, sky and the power line.
 
-`LENGTH` in `src/timeline.js` is the finished running time (113 s): voice, picture and music all
-play about 6% faster than the 120 s timing they are written in, with the pitch kept. After
+`LENGTH` in `src/timeline.js` is the finished running time (109 s): voice, picture and music all
+play about 10% faster than the 120 s timing they are written in, with the pitch kept. After
 changing it, run voice.mjs, render and mix.sh again.
 
 The recording stays out of git. `node voice.mjs recording.mp3` lays it into the 120 s film
