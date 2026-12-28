@@ -1,9 +1,14 @@
 // Narration, captions and the film clock, taken from Hooman's recording.
 export const DURATION = 120;
 
+// The finished film plays all of this slightly faster, voice and picture together. Times
+// below are at the original pace; LENGTH is the running time after the speed-up.
+export const LENGTH = 113;
+export const SPEED = DURATION / LENGTH;
+
 // How the recording is laid into the film: it starts at START (s into the recording) and
 // extra room is opened inside existing pauses, [recording time, seconds]. Nothing is cut
-// out and the voice is never stretched, so every sentence keeps its natural ending.
+// out, so every sentence keeps its natural ending.
 export const START = 1.0;
 export const PAUSES = [
   [10.2, 0.8], [24.4, 1.0], [26.68, 0.4], [37.6, 0.3], [47.4, 0.8], [58.95, 0.9], [65.5, 0.6],

@@ -23,7 +23,7 @@
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="120" data-width="1080" data-height="1920">
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__LENGTH__" data-width="1080" data-height="1920">
       <canvas id="view" width="1080" height="1920"></canvas>
       <svg id="overlay" viewBox="0 0 1080 1920"></svg>
       <div id="fade"></div>
@@ -38,7 +38,7 @@
       window.__hf.buildReady = window.__hf.buildReady || {};
       window.__hf.buildReady.scene = new Promise((resolve) => (window.__sceneReady = resolve));
       const timeline = gsap.timeline({ paused: true });
-      timeline.to({}, { duration: 120 });
+      timeline.to({}, { duration: __LENGTH__ });
       window.__timelines = window.__timelines || {};
       window.__timelines.main = timeline;
     </script>

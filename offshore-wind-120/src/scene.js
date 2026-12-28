@@ -1,6 +1,6 @@
 // Every frame is a pure function of film time.
 import * as THREE from "three";
-import { DURATION, CAPTIONS, cueTime } from "./timeline.js";
+import { DURATION, SPEED, CAPTIONS, cueTime } from "./timeline.js";
 import { C, std, flat, curveOf, studio, windLine } from "./look.js";
 import { airfoil, setOpacity, HUB_Y, GEN_Z, GEN_SCALE, SEABED_Y } from "./turbine.js";
 import { electrical, POLES } from "./generator.js";
@@ -419,7 +419,7 @@ function renderAt(seconds) {
   caption.style.opacity = cue ? 1 : 0;
 }
 
-window.addEventListener("hf-seek", (e) => renderAt(e.detail.time));
+window.addEventListener("hf-seek", (e) => renderAt(e.detail.time * SPEED));
 window.__renderAt = renderAt;
 renderAt(0);
 window.__sceneReady();

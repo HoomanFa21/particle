@@ -1,9 +1,9 @@
-"""Original ambient bed for the 120 s reel, same sound as the 60 s film: python3 music.py out.wav"""
+"""Original ambient bed for the reel, same sound as the 60 s film: python3 music.py out.wav seconds"""
 import sys, wave
 import numpy as np
 
-SR, LENGTH = 48000, 120.0
-BAR = 60 / 72 * 4  # 72 bpm, so the film is exactly 36 bars
+SR, LENGTH = 48000, float(sys.argv[2])
+BAR = LENGTH / 36  # the film is exactly 36 bars: 72 bpm at 120 s, 76 at 113 s
 rng = np.random.default_rng(7)
 # MIDI notes, bass first
 D, BM = [50, 57, 61, 64, 66], [47, 54, 57, 62, 66]
