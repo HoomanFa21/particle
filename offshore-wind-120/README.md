@@ -8,13 +8,14 @@ Conceptual model, not a simulation.
     npm install
     npm run dev      # preview
     npm run check    # lint and layout
-    npm run render   # renders/preview/offshore-wind-120-silent.mp4 (needs FFmpeg)
+    npm run render   # renders/final/offshore-wind-120.mp4 (needs FFmpeg)
 
-- `src/timeline.js`: narration lines, provisional shot times and the `KEYS` clock.
+- `src/timeline.js`: narration, phrase times from the recording and the film clock.
 - `src/scene.js`: camera path, labels, voltage trace and what moves when.
 - `src/world.js`, `src/turbine.js`, `src/generator.js`: the models.
 - `src/look.js`: palette, light, sea, sky and the power line.
 
-To sync a recording, put it in `voiceover.wav` (kept out of git) and fill in `KEYS` with
-the start and end of each phrase. Leave a short tail after every phrase so quiet sentence
-endings are not cut.
+The recording stays out of git. `node voice.mjs recording.mp3` lays it into the 120 s film
+as `voiceover.wav`: it only opens extra room inside existing pauses and sets the level. For
+a new take, update `START`, `PAUSES` and the phrase times in `src/timeline.js`; captions,
+labels and camera follow. Phrase ends are where the last sound has died away.

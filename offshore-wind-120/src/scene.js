@@ -1,6 +1,6 @@
 // Every frame is a pure function of film time.
 import * as THREE from "three";
-import { DURATION, LINES, cueTime } from "./timeline.js";
+import { DURATION, CAPTIONS, cueTime } from "./timeline.js";
 import { C, std, flat, curveOf, studio, windLine } from "./look.js";
 import { airfoil, setOpacity, HUB_Y, GEN_Z, GEN_SCALE, SEABED_Y } from "./turbine.js";
 import { electrical, POLES } from "./generator.js";
@@ -83,9 +83,9 @@ const PATH = [
   [94.2, [9.5, 15.2, -2.2], [0, 13.9, -1.5], 28],
   [97.0, [12.5, 6.5, -4.2], [0, 5.0, 0], 32],
   [98.8, [9.5, -1.0, -2.5], [0, -2.9, 1.8], 36],
-  [100.2, [6.6, -1.1, 0.6], [0, -3.6, 9], 38],
-  [101.3, [7, 11, -7], [0, -2, 20], 38],
-  [103.7, [-5, 98, -76], [0, 0, 14], 42],
+  [99.7, [6.6, -1.1, 0.6], [0, -3.6, 9], 38],
+  [100.4, [7, 11, -7], [0, -2, 20], 38],
+  [102.2, [-5, 98, -76], [0, 0, 14], 42],
   [104.8, [-6, 84, -52], [0, 0, 26], 39],
   [106.6, [-13, 33, 2], [0, 1.5, STATION_Z + 2], 32],
   [108.2, [-15, 29, 34], [0, 0, STATION_Z + 28], 32],
@@ -232,12 +232,12 @@ const LABELS = [
   [58.8, 79.0, "آهن‌ربا", [265, 305], () => turning(4.28, angle + (2 * Math.PI * magnetNear(angle, -0.2)) / POLES, 0)],
   [59.4, 79.0, "سیم‌پیچ", [800, 1000], () => onGen(-0.28, 3.2, -0.1)],
   [62.0, 68.2, "میدان مغناطیسی", [790, 305], () => onGen(0, 3.75, -0.14)],
-  [82.0, 88.9, "ژنراتور", [215, 480], () => [0.6, 16.05, GEN_Z + 0.15]],
+  [82.0, 85.7, "ژنراتور", [215, 480], () => [0.6, 16.05, GEN_Z + 0.15]],
   [86.0, 90.6, "مبدل", [250, 330], () => [0.45, 15.42, -0.85], true],
   [89.6, 94.0, "ترانسفورماتور", [700, 1080], () => [0.3, 14.2, -2.35], true],
-  [98.0, 100.2, "کابل کف دریا", [300, 1190], () => [0, SEABED_Y + 0.2, 2.2], true],
-  [103.1, 104.9, "توربین‌ها", [270, 1120], () => [0, HUB_Y - 0.6, -3]],
-  [103.2, 107.4, "پست دریایی", [830, 330], () => [2, 5, STATION_Z], true],
+  [97.9, 99.3, "کابل کف دریا", [300, 1190], () => [0, SEABED_Y + 0.2, 2.2], true],
+  [101.6, 103.6, "توربین‌ها", [270, 1120], () => [0, HUB_Y - 0.6, -3]],
+  [102.1, 107.4, "پست دریایی", [830, 330], () => [2, 5, STATION_Z], true],
   [107.4, 109.8, "کابل اصلی تا ساحل", [300, 1000], () => lines.toShore.curve.getPointAt(0.97 * lines.toShore.uniforms.uReveal.value).toArray(), true],
   [110.4, 112.7, "پست ساحلی", [820, 1200], () => [-2.9, 1.4, SUB_Z - 1.45], true],
   [112.4, 115.0, "شبکه‌ی برق", [780, 340], () => [1.5, 6.8, SUB_Z + 11], true],
@@ -337,17 +337,17 @@ function renderMain(t, s) {
   }
 
   // the route
-  const wide = ease(ramp(t, 101, 103.2));
+  const wide = ease(ramp(t, 100.2, 101.9));
   const extra = 0.17 * wide * (1 - ease(ramp(t, 104.6, 107)));
   for (const l of [lines.down, lines.toStation, lines.toShore, ...world.arrays]) l.uniforms.uExtra.value = extra;
-  lines.toStation.uniforms.uExtra.value = Math.max(extra, 0.05 * ramp(t, 100.4, 101.2));
+  lines.toStation.uniforms.uExtra.value = Math.max(extra, 0.05 * ramp(t, 99.7, 100.3));
   const casing = ease(ramp(t, 80.4, 82.2));
   setOpacity(Object.values(lines).map((l) => l.cable), casing);
   lines.toConverter.set(t > 80 ? ramp(t, 83.4, 85.6) : 0, s);
   lines.toTransformer.set(ramp(t, 88.0, 89.4), s);
   lines.down.set(t < 92 ? 0 : 0.36 * ramp(t, 92.2, 94.6) + 0.64 * ramp(t, 94.6, 98.6), s);
-  lines.toStation.set(ramp(t, 98.6, 103.0), s);
-  world.arrays.forEach((l, i) => l.set(ramp(t, 101.4, 103.8), s));
+  lines.toStation.set(ramp(t, 98.6, 101.9), s);
+  world.arrays.forEach((l, i) => l.set(ramp(t, 100.6, 102.6), s));
   lines.toShore.set(ramp(t, 105.6, 110.2), s);
   world.busbar.set(ramp(t, 110.2, 111.4), s);
   world.grid.forEach((l) => l.set(ramp(t, 111.4, 115.4), s));
@@ -355,7 +355,7 @@ function renderMain(t, s) {
     const k = ease(ramp(t, 114.8 + 2.6 * w.on, 115.5 + 2.6 * w.on));
     w.m.color.setRGB(0.012 + 0.93 * k, 0.03 + 0.55 * k, 0.05 + 0.17 * k, THREE.LinearSRGBColorSpace);
   }
-  world.farm.visible = world.land.visible = t > 100.3;
+  world.farm.visible = world.land.visible = t > 99.8;
   for (const l of Object.values(lines)) l.group.visible = t > 80;
 
   // sea and air
@@ -412,8 +412,10 @@ function renderAt(seconds) {
   // short dips around the blade section, a fade up at the start and down at the end
   fadeEl.style.opacity = Math.max(0, ...CUTS.map((c) => 1 - Math.abs(t - c) / 0.3), ease(ramp(s, 119.45, 119.97)));
 
-  const cue = LINES.find(([, a, b]) => t >= a - 0.08 && t < b + 0.2);
-  caption.textContent = cue ? cue[3] : "";
+  // captions follow the voice directly and stay until its last sound has faded
+  const i = CAPTIONS.findLastIndex(([a]) => s >= a - 0.08);
+  const cue = i >= 0 && s < CAPTIONS[i][1] + 0.3 ? CAPTIONS[i] : null;
+  caption.textContent = cue ? cue[2] : "";
   caption.style.opacity = cue ? 1 : 0;
 }
 
