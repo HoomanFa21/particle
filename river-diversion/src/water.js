@@ -22,9 +22,9 @@ const WATER = `
     return c;
   }`;
 const material = (extra, fragment) => new THREE.ShaderMaterial({
-  uniforms: { ...land, uTime: { value: 0 }, uFlow: { value: 1 }, ...extra },
+  uniforms: { ...land, uTime: { value: 0 }, uFlow: { value: 1 }, uRamp: { value: 0 }, ...extra },
   transparent: true, side: THREE.DoubleSide,
-  vertexShader: "varying vec3 vW; varying vec2 vS; void main(){ vS = uv; vW = (modelMatrix * vec4(position, 1.)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(vW, 1.); }",
+  vertexShader: "uniform float uRamp; varying vec3 vW; varying vec2 vS; void main(){ vS = uv; vW = (modelMatrix * vec4(position, 1.)).xyz; vW.y -= uRamp * smoothstep(-12.5, -8.5, vW.z); gl_Position = projectionMatrix * viewMatrix * vec4(vW, 1.); }",
   fragmentShader: `${GLSL}${WATER}${fragment}\n`,
 });
 
@@ -46,7 +46,7 @@ export function makeWater(scene) {
         gl_FragColor = vec4(c, smoothstep(-.02, .16, depth) * mix(.72, .95, smoothstep(.1, 1.1, depth)));
         #include <colorspace_fragment>
       }`);
-    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0, Z1 - Z0).rotateX(-Math.PI / 2).translate((X0 + X1) / 2, 0, (Z0 + Z1) / 2), m);
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0, Z1 - Z0, 1, 196).rotateX(-Math.PI / 2).translate((X0 + X1) / 2, 0, (Z0 + Z1) / 2), m);
     mesh.renderOrder = 3;
     scene.add(mesh);
     return { mesh, u: m.uniforms };
@@ -161,6 +161,8 @@ export function makeWater(scene) {
     const L = STATE.levels(c);
     const dammed = c > STATE.lakeFrom;
     up.mesh.position.y = L.up;
+    const ramp = (L.up - L.mid) * (1 - smooth(46.9, 47.9, c)); // the river still runs down through the gap
+    up.u.uRamp.value = c < 60 ? ramp : 0;
     up.u.uTo.value = STATE.up.z;
     pool.mesh.visible = dammed && L.pool > -0.2;
     pool.mesh.position.y = L.pool;
@@ -209,7 +211,7 @@ export function makeWater(scene) {
           off = (r - 0.5) * (turned && !shut && q >= 0 ? 0.22 : 0.6), x = mix(x0, x1, step - k) + (off * (z1 - z0)) / len;
         a = (0.45 + 0.5 * r) * clamp01(age * 1.5);
         const zone = z < STATE.up.z ? "up" : z < STATE.down.z ? "mid" : "down";
-        let y = L[zone];
+        let y = L[zone] - (zone === "up" && c < 60 ? ramp * smooth(-12.5, -8.5, z) : 0);
         if (turned && !shut && q >= 0) { y = Math.max(streamY(q, 2.6), q > 0.9 ? L.down : 0); if (q > front || q < tail) a = 0; }
         else if (heightAt(x, z) > y - 0.12) a = 0;
         if (shut) a *= z > 4.6 && c > 107 ? 1 : k < BRANCH ? 1 - smooth(103, 106, c) : 0;

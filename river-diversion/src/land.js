@@ -130,7 +130,7 @@ export function makeLand(scene) {
   const cap = new THREE.Mesh(new THREE.PlaneGeometry(26, 58).rotateX(-Math.PI / 2).translate(14, 0, 8), cuttable(new THREE.MeshStandardMaterial({ roughness: 1 }), {
     discard: `vW.x < edgeAt(vW.z) || landAt(vW.xz).x < uCut - .02 || (landAt(vW.xz).y < ${TUNNEL_R} && landAt(vW.xz).z > ${U_IN.toFixed(4)} && landAt(vW.xz).z < min(uBore, ${U_OUT.toFixed(4)}) && uCut < ${(TUNNEL_Y + TUNNEL_R).toFixed(2)})`,
     color: `${SECTION.replace("SECTION_UV", "vW.xz")}
-      { vec4 l = landAt(vW.xz); float rim = smoothstep(.20, .12, l.y - ${TUNNEL_R}) * step(l.z, uBore) * step(${U_IN.toFixed(4)}, l.z) * step(l.z, ${U_OUT.toFixed(4)});
+      { vec4 l = landAt(vW.xz); float rim = smoothstep(.20, .12, l.y - ${TUNNEL_R}) * step(l.z, uBore) * step(${U_IN.toFixed(4)}, l.z) * step(l.z, ${U_OUT.toFixed(4)}) * step(${(TUNNEL_R - 0.06).toFixed(2)}, l.y) * (1. - smoothstep(3.3, 4., uCut));
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1., .62, .16), rim * .85);
         diffuseColor.rgb += vec3(.55,.36,.14) * smoothstep(.16, .0, l.x - uCut) * .5; }`,
   }));
