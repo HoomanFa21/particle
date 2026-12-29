@@ -19,11 +19,11 @@ const STUDIO = `
   }`;
 const VERT = `varying vec3 w, n, l; void main(){ l = position; vec4 q = modelMatrix * vec4(position, 1.); w = q.xyz; n = normalize(mat3(modelMatrix) * normal);
   gl_Position = projectionMatrix * viewMatrix * q; }`;
-const OUT = "\n#include <colorspace_fragment>\n";
-const shader = (uniforms, fragmentShader, extra = {}) =>
+export const OUT = "\n#include <colorspace_fragment>\n";
+export const shader = (uniforms, fragmentShader, extra = {}) =>
   new THREE.ShaderMaterial({ uniforms, vertexShader: VERT, fragmentShader: `varying vec3 w, n, l; ${STUDIO} ${fragmentShader}`, transparent: true, depthWrite: false, side: THREE.DoubleSide, ...extra });
 
-const v2 = (points) => points.map(([x, y]) => new THREE.Vector2(x, y));
+export const v2 = (points) => points.map(([x, y]) => new THREE.Vector2(x, y));
 const GLASS = [[0, 0.02], [0.8, 0.02], [0.9, 0.05], [0.96, 0.12], [0.985, 0.24], [1, 0.6], [1, 2.4], [0.985, 2.44], [0.955, 2.44], [0.94, 2.4],
   [INNER, 0.6], [0.915, 0.32], [0.87, 0.21], [0.78, FLOOR], [0, FLOOR]];
 const TEA = [[0, FLOOR], [0.78, FLOOR], [0.87, 0.21], [0.915, 0.32], [INNER, 0.6], [INNER, surfaceY(INNER)]];
@@ -47,7 +47,7 @@ export function makeTable(scene) {
       float r = length(l.xz); float lit = .35 + .65 * max(0., dot(N, normalize(vec3(-.5,.75,.45))));
       vec3 c = mix(vec3(.014,.044,.100), vec3(.026,.070,.145), smoothstep(1., 1.5, r)) * lit;
       c = mix(c, vec3(.62,.34,.10) * lit, smoothstep(1.485, 1.497, r));
-      c += vec3(.55,.23,.04) * .42 * exp(-max(0., r - .98) * 7.);
+      c += vec3(.55,.23,.04) * .42 * exp(-max(0., r - .98) * 7.) * mix(.22, 1., smoothstep(.94, 1.04, r));
       c *= 1. - .35 * exp(-abs(r - 1.) * 14.);
       float f = .04 + .5 * pow(1. - max(0., dot(N, v)), 4.);
       gl_FragColor = vec4(c + studio(reflect(-v, N)) * f, 1.); ${OUT} }`, { transparent: false, depthWrite: true }));
@@ -135,7 +135,7 @@ export function makeLeaves(scene) {
   for (let i = 0; i < LEAVES; i++) {
     const q = (i + 0.5) / LEAVES;
     info.push({
-      r0: Math.sqrt(0.2 ** 2 + q * (0.76 ** 2 - 0.2 ** 2)) + (rnd() - 0.5) * 0.05,
+      r0: Math.sqrt(0.05 ** 2 + q * (0.76 ** 2 - 0.05 ** 2)) + (rnd() - 0.5) * 0.05,
       r1: 0.27 * Math.sqrt(q), angle: i * 2.39996 + rnd() * 0.5, drift: (rnd() - 0.5) * 0.1,
       size: 0.10 + 0.075 * rnd(), wide: 0.8 + 0.5 * rnd(), turn: rnd() * 6.283, tilt: (rnd() - 0.5) * 0.7, phase: rnd() * 6.283,
       pile: 0.085 * (1 - Math.sqrt(q)) + 0.02 * rnd(),

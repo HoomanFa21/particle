@@ -2,6 +2,7 @@
 import * as THREE from "three";
 import { LENGTH } from "./timeline.js";
 import { FLOOR, makeTable, makeGlass, makeLeaves } from "./glass.js";
+import { makeProps, makeSpecks } from "./props.js";
 import { flowArrow, arc, around, BLUE, AMBER } from "./arrows.js";
 
 const W = 1080, H = 1920;
@@ -23,18 +24,19 @@ scene.add(key, new THREE.HemisphereLight(0xffd9a0, 0xc06a1c, 1.5));
 makeTable(scene);
 const tea = makeGlass(scene);
 const { mesh: leaves, info } = makeLeaves(scene);
-const camera = new THREE.PerspectiveCamera(17, W / H, 1, 400);
+const { spoon, steam, steamUniforms } = makeProps(scene);
+const camera = new THREE.PerspectiveCamera(17, W / H, 1, 600);
 
 // ---- motion, integrated once -------------------------------------------
 const STEP = 1 / 60;
-const spin = (t) => mix(mix(2.3, 1.05, go(t, 7.6, 9.6)), 1.7, go(t, 34, 36)); // rad/s of the tea
+const spin = (t) => mix(mix(2.5, 1.05, go(t, 8.6, 11)), 1.7, go(t, 41, 44)); // rad/s of the tea
 const turns = [0];
 for (let t = 0; t < LENGTH + 1; t += STEP) turns.push(turns[turns.length - 1] + spin(t) * STEP);
 const turnAt = (t) => { const x = t / STEP, i = Math.floor(x); return mix(turns[i], turns[i + 1], x - i); };
 const SLOW = 0.5; // the layer on the floor turns at half the speed
 
 // How far out the leaves still are, 1 = scattered, 0 = gathered. Only ever goes down.
-const OUT = [[0, 1], [7.6, 0.55], [16, 0.51], [20.5, 0.48], [24, 0.36], [28, 0.09], [33, 0.01], [LENGTH, 0]];
+const OUT = [[0, 1], [3.6, 0.88], [8.6, 0.55], [18, 0.51], [28, 0.48], [31, 0.36], [35, 0.08], [41, 0.01], [LENGTH, 0]];
 const slopes = OUT.slice(1).map(([b, y], i) => (y - OUT[i][1]) / (b - OUT[i][0]));
 const tangent = OUT.map((_, i) => (i === 0 ? slopes[0] : i === OUT.length - 1 ? 0 : (2 * slopes[i - 1] * slopes[i]) / (slopes[i - 1] + slopes[i])));
 const outAt = (t) => {
@@ -59,10 +61,14 @@ function moveLeaves(t) {
   leaves.instanceMatrix.needsUpdate = true;
 }
 
+const specks = makeSpecks(scene, LENGTH, spin, SLOW);
+
 // ---- arrows -------------------------------------------------------------
 const THIRD = (Math.PI * 2) / 3;
 const add = (a) => (scene.add(a.group), a);
 const rings = [1.42, 1.02, 0.62].map((y, k) => [0, 1, 2].map((i) => add(flowArrow(arc(0.7, y, i * THIRD + k * 0.12, 1.45), 0.021, BLUE, { pulses: 1, speed: 0.7 }))));
+// the turning tea leans on the wall
+const push = [1.36, 0.98, 0.6].flatMap((y) => [0, 180].map((d) => { const a = THREE.MathUtils.degToRad(d); return add(flowArrow([0.42, 0.55, 0.68, 0.8].map((x) => around(x, y, a)), 0.021, BLUE, { pulses: 0.8, speed: 0.8 })); }));
 const slowRing = [0, 1, 2].map((i) => add(flowArrow(arc(0.74, FLOOR + 0.1, i * THIRD + 0.3, 0.62), 0.021, AMBER, { pulses: 1, speed: 0.35 })));
 // along the floor from the wall to the middle, still turning a little on the way
 const inward = [-52, -8, 158, 202].map((degrees) => {
@@ -72,13 +78,53 @@ const inward = [-52, -8, 158, 202].map((degrees) => {
 const rise = add(flowArrow([[0, 0.42, 0.02], [0, 0.8, 0.02], [0, 1.3, 0.02]], 0.021, AMBER, { pulses: 1.3, speed: 0.6 }));
 const back = [-1, 1].map((s) => add(flowArrow([[0.1, 1.5], [0.36, 1.56], [0.66, 1.53], [0.81, 1.36], [0.83, 1.0], [0.83, 0.5]].map(([x, y]) => [s * x, y, 0.02]), 0.016, AMBER, { pulses: 2, speed: 0.6 })));
 
+// ---- camera: [time, turn, height (degrees), distance, target x, target y, shift up in px] ----
+const PATH = [
+  [0, -34, 21, 44, -0.45, 1.0, -20],
+  [4.4, 0, 82, 17.2, 0, 0.7, 110],
+  [8.6, 0, 85, 13.2, 0, 0.3, 110],
+  [11.4, 0, 15, 18.6, 0, 1.12, 115],
+  [15.4, 0, 14, 17.8, 0, 1.1, 115],
+  [18.0, 7, 12, 9.6, 0.16, 0.44, 120],
+  [21.6, 4, 12, 9.0, 0.12, 0.42, 120],
+  [23.4, 0, 16, 17.0, 0, 1.08, 115],
+  [26.2, 0, 16, 16.6, 0, 1.06, 115],
+  [28.4, -5, 18, 11.4, 0, 0.45, 115],
+  [31.0, -2, 22, 10.2, 0, 0.36, 115],
+  [34.6, 2, 27, 8.2, 0, 0.27, 115],
+  [37.4, 0, 14, 18.0, 0, 1.12, 115],
+  [40.6, 0, 14, 17.6, 0, 1.1, 115],
+  [43.6, 0, 84, 12.0, 0, 0.3, 90],
+  [45.4, 0, 84, 12.0, 0, 0.3, 90],
+  [48.6, 0, 80, 17.0, 0, 0.7, -45],
+  [51.4, 0, 78, 17.4, 0, 0.7, -45],
+  [54.2, 20, 27, 28.5, 0, 0.8, -400],
+  [57.0, 25, 25, 27.5, 0, 0.8, -400],
+  [61.6, 0, 84, 11.0, 0, 0.3, 90],
+  [LENGTH, 0, 84, 10.6, 0, 0.3, 90],
+];
+// Monotone cubic: smooth through the keys and still where two keys match.
+function pathAt(t) {
+  let i = 0;
+  while (i < PATH.length - 2 && PATH[i + 1][0] <= t) i++;
+  const h = PATH[i + 1][0] - PATH[i][0], u = clamp01((t - PATH[i][0]) / h);
+  const slope = (j, k) => (PATH[j + 1][k] - PATH[j][k]) / (PATH[j + 1][0] - PATH[j][0]);
+  const tan = (j, k) => {
+    if (j === 0 || j === PATH.length - 1) return 0;
+    const a = slope(j - 1, k), b = slope(j, k);
+    return a * b <= 0 ? 0 : (2 * a * b) / (a + b);
+  };
+  return PATH[i].map((v, k) => (k === 0 ? t : (1 + 2 * u) * (1 - u) ** 2 * v + u * (1 - u) ** 2 * h * tan(i, k) + u * u * (3 - 2 * u) * PATH[i + 1][k] + u * u * (u - 1) * h * tan(i + 1, k)));
+}
+
 // ---- labels -------------------------------------------------------------
 const NS = "http://www.w3.org/2000/svg";
 const LABELS = [
-  { text: "چرخش چای", from: 11.4, to: 14.8, at: [540, 322], to3: [0, 1.42, 0.7], warm: false },
-  { text: "اصطکاک با کف", from: 16.8, to: 20.2, at: [540, 1285], to3: [0, FLOOR + 0.03, 0.78], warm: true },
-  { text: "جریان از لبه به وسط", from: 23.4, to: 28.0, at: [540, 1285], to3: [0.14, FLOOR + 0.09, 0.6], warm: true },
-  { text: "آب بالا می‌ره", from: 29.1, to: 32.4, at: [540, 322], to3: [0, 1.42, 0.02], warm: true },
+  { text: "چرخش چای", from: 12.8, to: 15.4, at: [540, 322], to3: [0, 1.42, 0.7], warm: false },
+  { text: "اصطکاک با کف", from: 18.8, to: 21.6, at: [540, 1290], to3: [0.3, FLOOR, 0.55], warm: true },
+  { text: "فشار به دیواره", from: 23.6, to: 26.2, at: [540, 322], to3: [0.7, 1.36, 0], warm: false },
+  { text: "جریان از لبه به وسط", from: 30.2, to: 34.0, at: [540, 1290], to3: [0, FLOOR, 0.62], warm: true },
+  { text: "آب بالا می‌ره", from: 36.2, to: 40.4, at: [540, 322], to3: [0, 1.42, 0.02], warm: true },
 ].map((l) => {
   const el = document.createElement("div");
   el.className = `label${l.warm ? " warm" : ""}`;
@@ -92,32 +138,44 @@ const LABELS = [
   return { ...l, el, line, point: new THREE.Vector3(...l.to3) };
 });
 const title = document.getElementById("title");
+const card = document.getElementById("einstein");
 
 function renderAt(seconds) {
   const t = Math.min(seconds, LENGTH);
-  // The camera moves only between the two views; both views are locked off.
-  const side = go(t, 7.6, 9.6) * (1 - go(t, 33.8, 35.8));
-  const elevation = THREE.MathUtils.degToRad(mix(84, 15, side));
-  const distance = mix(16.6, 18.6, side), lookY = mix(0.7, 1.12, side);
-  camera.position.set(0, lookY + distance * Math.sin(elevation), distance * Math.cos(elevation));
-  camera.lookAt(0, lookY, 0);
-  camera.setViewOffset(W, H, 0, mix(mix(110, -45, go(t, 33.8, 35.8)), 115, side), W, H);
+  const [, turnDeg, height, distance, tx, ty, shift] = pathAt(t);
+  const az = THREE.MathUtils.degToRad(turnDeg), el = THREE.MathUtils.degToRad(height);
+  camera.position.set(tx + distance * Math.cos(el) * Math.sin(az), ty + distance * Math.sin(el), distance * Math.cos(el) * Math.cos(az));
+  camera.up.set(-Math.sin(az), 1, -Math.cos(az)).normalize();
+  camera.lookAt(tx, ty, 0);
+  camera.setViewOffset(W, H, 0, shift, W, H);
   camera.updateMatrixWorld();
 
   const turn = turnAt(t);
-  tea.uCut.value = go(t, 8.4, 9.8) * (1 - go(t, 33.6, 34.8));
-  tea.uSide.value = side;
+  tea.uCut.value = go(t, 9.6, 11.4) * (1 - go(t, 41.0, 42.6));
+  tea.uSide.value = 1 - go(height, 25, 75);
   tea.uTurn.value = turn;
   tea.uTime.value = t;
-  tea.uLayer.value = fade(t, 16.2, 21.4, 0.8);
+  tea.uLayer.value = fade(t, 17.8, 30.4, 0.8);
   moveLeaves(t);
+  specks(t, 0.85 * fade(t, 10.6, 42, 1));
 
-  const blue = fade(t, 10.6, 33.4, 0.7) * mix(1, 0.45, go(t, 15.6, 16.8));
-  rings.flat().forEach((a) => { a.group.rotation.y = turn; a.set(go(t, 10.6, 11.8), t, blue); });
-  slowRing.forEach((a) => { a.group.rotation.y = turn * SLOW; a.set(go(t, 16.2, 17.2), t, fade(t, 16.2, 21.6)); });
-  inward.forEach((a) => a.set(go(t, 20.8, 23.8), t, fade(t, 20.8, 33.6) * mix(1, 0.6, go(t, 28.6, 29.6))));
-  rise.set(go(t, 28.6, 29.8), t, fade(t, 28.6, 33.6));
-  back.forEach((a) => a.set(go(t, 29.6, 31.4), t, 0.85 * fade(t, 29.6, 33.6)));
+  // the spoon goes round with the tea, then lifts out to the right
+  const lift = go(t, 2.5, 3.9), a = turn + 0.6;
+  spoon.visible = lift < 1;
+  const [sx, , sz] = around(0.46, 0, a);
+  spoon.position.set(sx + 5 * lift ** 2, FLOOR + 0.12 + 5.5 * lift, sz);
+  spoon.rotation.set(0.22 * Math.sin(-a), -a * (1 - lift) , -0.24 - 0.3 * lift, "ZXY");
+  steamUniforms.uTime.value = t;
+  steamUniforms.uFade.value = (1 - go(height, 32, 62)) * (1 - fade(t, 9, 43.5, 1.2));
+  steam.forEach((m) => { m.rotation.y = az; m.visible = steamUniforms.uFade.value > 0.003; });
+
+  const blue = fade(t, 11.8, 41, 0.7) * mix(1, 0.4, go(t, 21.8, 23.2)) * mix(1, 0.4, go(t, 28.6, 30) - go(t, 35, 36.5));
+  rings.flat().forEach((r) => { r.group.rotation.y = turn; r.set(go(t, 11.8, 13), t, blue); });
+  push.forEach((r) => r.set(go(t, 22.8, 24.4), t, fade(t, 22.8, 27.2)));
+  slowRing.forEach((r) => { r.group.rotation.y = turn * SLOW; r.set(go(t, 17.6, 18.8), t, fade(t, 17.6, 30)); });
+  inward.forEach((r) => r.set(go(t, 29.4, 32), t, fade(t, 29.4, 41) * mix(1, 0.6, go(t, 35.6, 36.6))));
+  rise.set(go(t, 35.6, 37), t, fade(t, 35.6, 41));
+  back.forEach((r) => r.set(go(t, 36.8, 38.6), t, 0.85 * fade(t, 36.8, 41)));
   renderer.render(scene, camera);
 
   for (const l of LABELS) {
@@ -128,7 +186,10 @@ function renderAt(seconds) {
     const edge = l.at[1] + (l.at[1] < 900 ? 36 : -36);
     for (const [k, x] of [["x1", l.at[0]], ["y1", edge], ["x2", (p.x * 0.5 + 0.5) * W], ["y2", (0.5 - p.y * 0.5) * H]]) l.line.setAttribute(k, x);
   }
-  title.style.opacity = go(t, 38.3, 38.9);
+  title.style.opacity = fade(t, 48.6, 52.0, 0.5);
+  const show = fade(t, 52.4, 57.6, 0.7);
+  card.style.opacity = show;
+  card.style.transform = `translateY(${(1 - show) * -36}px)`;
 }
 
 window.addEventListener("hf-seek", (e) => renderAt(e.detail.time));

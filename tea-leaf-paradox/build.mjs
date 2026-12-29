@@ -9,6 +9,7 @@ copyFileSync("node_modules/vazirmatn/fonts/webfonts/Vazirmatn[wght].woff2", "ass
 for (const file of ["three.module.js", "three.core.js"]) {
   copyFileSync(`node_modules/three/build/${file}`, `assets/vendor/${file}`);
 }
+copyFileSync("media/einstein.jpg", "assets/einstein.jpg");
 writeFileSync("index.html", readFileSync("src/page.html", "utf8").replaceAll("__LENGTH__", LENGTH));
 await build({
   entryPoints: ["src/scene.js"],
