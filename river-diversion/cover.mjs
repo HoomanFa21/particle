@@ -23,13 +23,16 @@ try {
   page.on("console", (m) => ["error", "warning"].includes(m.type()) && console.error(m.text().slice(0, 900)));
   await page.goto(`http://127.0.0.1:${server.address().port}/index.html`);
   await page.evaluate(() => window.__hf.buildReady.scene);
-  await page.evaluate(() => {
-    window.__cover();
+  const view = process.argv[3] ? JSON.parse(process.argv[3]) : undefined; // optional camera, see window.__cover
+  await page.evaluate((view) => {
+    window.__cover(view);
+    document.getElementById("view").style.filter = "saturate(1.28) contrast(1.08) brightness(1.04)";
     const el = document.createElement("div");
-    el.innerHTML = `<div style="position:absolute;inset:0;background:linear-gradient(rgba(4,10,23,.96),rgba(4,10,23,.86) 27%,rgba(4,10,23,0) 40%)"></div>
-      <div style="position:absolute;left:0;width:1080px;top:290px;direction:rtl;text-align:center;line-height:1.32;font-size:132px;font-weight:900;color:#fff;text-shadow:0 6px 40px rgba(2,8,20,.8)">
-        <div>رودخونه رو</div><div><span style="color:#ffb54d">کجا</span> می‌فرستن؟</div></div>`;
+    el.innerHTML = `<div style="position:absolute;inset:0;background:linear-gradient(rgba(4,10,23,.97),rgba(4,10,23,.9) 24%,rgba(4,10,23,0) 42%),linear-gradient(0deg,rgba(4,10,23,.55),rgba(4,10,23,0) 18%)"></div>
+      <div style="position:absolute;left:0;width:1080px;top:262px;direction:rtl;text-align:center;font-weight:900;color:#fff;text-shadow:0 6px 40px rgba(2,8,20,.85)">
+        <div style="font-size:146px;line-height:1.28">برای ساخت <span style="color:#ffb54d">سد</span></div>
+        <div style="font-size:88px;line-height:1.45">رودخونه رو کجا می‌فرستن؟</div></div>`;
     document.getElementById("root").append(el);
-  });
+  }, view);
   await page.screenshot({ path: process.argv[2] ?? "renders/cover.png" });
 } finally { await browser.close(); server.close(); }

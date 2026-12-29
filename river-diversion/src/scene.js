@@ -190,16 +190,16 @@ function caption(s) {
 
 window.addEventListener("hf-seek", (e) => renderAt(e.detail.time));
 window.__renderAt = renderAt;
-// The Instagram cover (cover.mjs): the dry site between the cofferdams, the river going round it.
-window.__cover = () => {
-  renderAt(filmTime(77));
+// The Instagram cover (cover.mjs): the dam going up in the dry, the river going round it.
+window.__cover = ([moment, turn, height, d, x, y, z, shift] = [93, 17, 39, 69, 3.5, 2.4, 1.5, -245]) => {
+  renderAt(filmTime(moment));
   captionEl.style.opacity = 0;
   for (const l of LABELS) l.el.style.opacity = l.line.style.opacity = 0;
-  const az = THREE.MathUtils.degToRad(6), el = THREE.MathUtils.degToRad(50), d = 77;
-  camera.position.set(4.0 + d * Math.cos(el) * Math.sin(az), 1.5 + d * Math.sin(el), 1 + d * Math.cos(el) * Math.cos(az));
-  camera.up.set(-Math.sin(az), 1, -Math.cos(az)).normalize();
-  camera.lookAt(4.0, 1.5, 1);
-  camera.setViewOffset(W, H, 0, -205, W, H);
+  const az = THREE.MathUtils.degToRad(turn), el = THREE.MathUtils.degToRad(height);
+  camera.position.set(x + d * Math.cos(el) * Math.sin(az), y + d * Math.sin(el), z + d * Math.cos(el) * Math.cos(az));
+  camera.up.set(0, 1, 0);
+  camera.lookAt(x, y, z);
+  camera.setViewOffset(W, H, 0, shift, W, H);
   camera.updateMatrixWorld();
   renderer.render(scene, camera);
 };
