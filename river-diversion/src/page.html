@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fa">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Vazir"; src: url("assets/fonts/Vazirmatn.woff2") format("woff2"); font-weight: 100 900; font-display: block; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #071326; }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: "Vazir", sans-serif; color: #eef4fa; }
+      #view, #overlay { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+      .label { position: absolute; left: 0; top: 0; direction: rtl; white-space: nowrap; opacity: 0; font-weight: 700; font-size: 42px; line-height: 1.4;
+               padding: 6px 24px 11px; border-radius: 14px; background: rgba(5,15,32,.92); border: 2.5px solid #63bdf5; color: #d6efff; }
+      .label.warm { border-color: #ffbe55; color: #ffe0a3; }
+      #wipe { position: absolute; top: 0; width: 6px; height: 1920px; background: #ffbe55; box-shadow: 0 0 26px rgba(255,190,85,.8); opacity: 0; }
+      .state { position: absolute; left: 0; width: 1080px; top: 250px; text-align: center; direction: rtl; opacity: 0; }
+      .state span { display: inline-block; font-size: 62px; font-weight: 800; line-height: 1.4; padding: 6px 36px 14px; border-radius: 18px; background: rgba(4,11,24,.86); }
+      #captionBox { position: absolute; left: 130px; width: 820px; bottom: 400px; height: 170px; display: flex; justify-content: center; align-items: flex-end; }
+      #caption { direction: rtl; text-align: center; font-size: 48px; font-weight: 700; line-height: 1.5; padding: 9px 26px 15px; border-radius: 18px;
+                 background: rgba(4,11,24,.88); color: #fff; text-wrap: balance; max-width: 800px; opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__LENGTH__" data-width="1080" data-height="1920">
+      <canvas id="view" width="1080" height="1920"></canvas>
+      <svg id="overlay" viewBox="0 0 1080 1920"></svg>
+      <div id="wipe"></div>
+      <div id="labels"></div>
+      <div id="before" class="state"><span>اول: آب از کنار رد شد</span></div>
+      <div id="after" class="state"><span>حالا: سد آماده‌ست</span></div>
+      <div id="captionBox"><div id="caption"></div></div>
+    </div>
+    <script>
+      window.__hf = window.__hf || {};
+      window.__hf.buildReady = window.__hf.buildReady || {};
+      window.__hf.buildReady.scene = new Promise((resolve) => (window.__sceneReady = resolve));
+      const timeline = gsap.timeline({ paused: true });
+      timeline.to({}, { duration: __LENGTH__ });
+      window.__timelines = window.__timelines || {};
+      window.__timelines.main = timeline;
+    </script>
+    <script type="importmap">{ "imports": { "three": "./assets/vendor/three.module.js" } }</script>
+    <script type="module" src="assets/scene.js"></script>
+  </body>
+</html>
