@@ -210,5 +210,23 @@ function caption(s) {
 
 window.addEventListener("hf-seek", (e) => renderAt(e.detail.time));
 window.__renderAt = renderAt;
+// The Instagram cover (cover.mjs): leaves gathered, spoon in the glass, seen from above at an angle.
+window.__cover = () => {
+  renderAt(FILM - 0.5);
+  captionEl.style.opacity = 0;
+  const el = THREE.MathUtils.degToRad(81), d = 17.6;
+  camera.position.set(0, 0.95 + d * Math.sin(el), d * Math.cos(el));
+  camera.up.set(0, 1, 0);
+  camera.lookAt(0, 0.95, 0);
+  camera.setViewOffset(W, H, 0, -215, W, H);
+  camera.updateMatrixWorld();
+  tea.uSide.value = 0;
+  inward.forEach((r) => r.set(1, 0.55, 1));
+  spoon.visible = true;
+  spoon.position.set(0.62, FLOOR + 0.2, -0.3);
+  spoon.rotation.set(0.05, 0.35, -0.36, "ZXY");
+  steam.forEach((m) => { m.visible = false; });
+  renderer.render(scene, camera);
+};
 renderAt(0);
 document.fonts.load(`700 48px "Vazir"`, "چای").then(() => window.__sceneReady());

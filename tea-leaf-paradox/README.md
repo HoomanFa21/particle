@@ -18,6 +18,8 @@ Only the section view: `npx hyperframes render --start 10 --end 41 -o renders/se
 - `src/props.js`: teapot, sugar, spoon, steam, and the specks that follow the flow.
 - `src/arrows.js`: flow arrows. Blue is the swirl; amber is the slow layer and the flow it drives.
 
+`npm run build && node cover.mjs renders/cover.png` makes the Instagram cover (needs a global playwright).
+
 The recording stays out of git. `VOICE_GAIN=2.5 node voice.mjs recording.m4a` lays it into the film as
 `voiceover.wav`: it only opens extra room inside existing silences. For a new take, update `START`,
 `PAUSES` and the phrase times in `src/timeline.js`, then run voice.mjs, render and mix.sh.
