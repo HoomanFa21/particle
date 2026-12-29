@@ -20,6 +20,9 @@
                          background: #14263f url("assets/einstein.jpg") 50% 18% / cover; }
       #einstein .name { margin-top: 18px; font-size: 52px; font-weight: 750; line-height: 1.4; color: #ffe3ad; text-shadow: 0 3px 24px rgba(3,10,24,.9); }
       #einstein small { display: block; font-size: 38px; font-weight: 550; color: #cfe0f0; }
+      #captionBox { position: absolute; left: 130px; width: 820px; bottom: 400px; height: 170px; display: flex; justify-content: center; align-items: flex-end; }
+      #caption { direction: rtl; text-align: center; font-size: 48px; font-weight: 700; line-height: 1.5; padding: 9px 26px 15px; border-radius: 18px;
+                 background: rgba(4,11,24,.88); color: #fff; text-wrap: balance; max-width: 800px; }
     </style>
   </head>
   <body>
@@ -28,6 +31,7 @@
       <svg id="overlay" viewBox="0 0 1080 1920"></svg>
       <div id="labels"></div>
       <div id="einstein"><div class="photo"></div><div class="name">آلبرت اینشتین<small>توضیح پارادوکس، ۱۹۲۶</small></div></div>
+      <div id="captionBox"><div id="caption"></div></div>
       <div id="title">پارادوکس برگ چای</div>
     </div>
     <script>

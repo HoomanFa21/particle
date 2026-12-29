@@ -1,6 +1,6 @@
 // Every frame is a pure function of film time.
 import * as THREE from "three";
-import { LENGTH } from "./timeline.js";
+import { LENGTH as FILM, CUE_LENGTH as LENGTH, CAPTIONS, cueTime } from "./timeline.js";
 import { FLOOR, makeTable, makeGlass, makeLeaves } from "./glass.js";
 import { makeProps, makeSpecks } from "./props.js";
 import { flowArrow, arc, around, BLUE, AMBER } from "./arrows.js";
@@ -121,9 +121,9 @@ function pathAt(t) {
 const NS = "http://www.w3.org/2000/svg";
 const LABELS = [
   { text: "چرخش چای", from: 12.8, to: 15.4, at: [540, 322], to3: [0, 1.42, 0.7], warm: false },
-  { text: "اصطکاک با کف", from: 18.8, to: 21.6, at: [540, 1290], to3: [0.3, FLOOR, 0.55], warm: true },
+  { text: "اصطکاک با کف", from: 18.8, to: 21.6, at: [540, 1262], to3: [0.3, FLOOR, 0.55], warm: true },
   { text: "فشار به دیواره", from: 23.6, to: 26.2, at: [540, 322], to3: [0.7, 1.36, 0], warm: false },
-  { text: "جریان از لبه به وسط", from: 30.2, to: 34.0, at: [540, 1290], to3: [0, FLOOR, 0.62], warm: true },
+  { text: "جریان از لبه به وسط", from: 30.2, to: 34.0, at: [540, 1262], to3: [0, FLOOR, 0.62], warm: true },
   { text: "آب بالا می‌ره", from: 36.2, to: 40.4, at: [540, 322], to3: [0, 1.42, 0.02], warm: true },
 ].map((l) => {
   const el = document.createElement("div");
@@ -138,10 +138,11 @@ const LABELS = [
   return { ...l, el, line, point: new THREE.Vector3(...l.to3) };
 });
 const title = document.getElementById("title");
+const captionEl = document.getElementById("caption");
 const card = document.getElementById("einstein");
 
 function renderAt(seconds) {
-  const t = Math.min(seconds, LENGTH);
+  const s = Math.min(seconds, FILM), t = cueTime(s);
   const [, turnDeg, height, distance, tx, ty, shift] = pathAt(t);
   const az = THREE.MathUtils.degToRad(turnDeg), el = THREE.MathUtils.degToRad(height);
   camera.position.set(tx + distance * Math.cos(el) * Math.sin(az), ty + distance * Math.sin(el), distance * Math.cos(el) * Math.cos(az));
@@ -186,13 +187,28 @@ function renderAt(seconds) {
     const edge = l.at[1] + (l.at[1] < 900 ? 36 : -36);
     for (const [k, x] of [["x1", l.at[0]], ["y1", edge], ["x2", (p.x * 0.5 + 0.5) * W], ["y2", (0.5 - p.y * 0.5) * H]]) l.line.setAttribute(k, x);
   }
+  caption(s);
   title.style.opacity = fade(t, 48.6, 52.0, 0.5);
   const show = fade(t, 52.4, 57.6, 0.7);
   card.style.opacity = show;
   card.style.transform = `translateY(${(1 - show) * -36}px)`;
 }
 
+function caption(s) {
+  // captions follow the voice directly and stay until its last sound has faded
+  const i = CAPTIONS.findLastIndex(([a]) => s >= a - 0.08);
+  const cue = i >= 0 && s < CAPTIONS[i][1] + 0.3 ? CAPTIONS[i] : null;
+  if (captionEl.textContent !== (cue ? cue[2] : "")) {
+    captionEl.textContent = cue ? cue[2] : "";
+    captionEl.style.width = "auto";
+    const range = document.createRange(); // shrink the box to the wrapped lines
+    range.selectNodeContents(captionEl);
+    captionEl.style.width = `${Math.ceil(range.getBoundingClientRect().width) + 56}px`;
+  }
+  captionEl.style.opacity = cue ? 1 : 0;
+}
+
 window.addEventListener("hf-seek", (e) => renderAt(e.detail.time));
 window.__renderAt = renderAt;
 renderAt(0);
-window.__sceneReady();
+document.fonts.load(`700 48px "Vazir"`, "چای").then(() => window.__sceneReady());
