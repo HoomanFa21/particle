@@ -17,7 +17,7 @@ const concrete = (open, key, flash = "0.") => patch(lit(CONCRETE, { roughness: 0
   color: `{ float w = ${RING.toFixed(2)}; float a = min(vS.x, vS.z - vS.x), b = min(vS.y, w - vS.y);
       ringSeam = 1. - smoothstep(.035, .06, b); seam = max(1. - smoothstep(.03, .05, a), ringSeam);
       diffuseColor.rgb *= (.90 + .16 * vn(vec2(vS.x, vS.y) * 2.4)) * (1. - .72 * seam); }`,
-  glow: `totalEmissiveRadiance += vec3(1., .70, .26) * ringSeam * uJoint * 1.3 + vec3(1., .93, .8) * ${flash} * .35;`,
+  glow: `totalEmissiveRadiance += vec3(1., .70, .26) * ringSeam * uJoint * 1.3 + vec3(1., .93, .8) * ${flash} * .13;`,
 });
 
 export function makeLining(scene) {

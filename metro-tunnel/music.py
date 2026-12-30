@@ -1,13 +1,13 @@
 """Original music bed for the reel: python3 music.py music.wav seconds
-The same pads and plucked string as the first two films, with its own harmony and a slow
-running figure in the low strings that comes in with the water."""
+The same pads and plucked string as the earlier films, with its own harmony and a slow
+running figure in the low strings that follows the machine."""
 import sys, wave
 import numpy as np
 
 SR, LENGTH = 48000, float(sys.argv[2])
 BARS = 40
 BAR = LENGTH / BARS  # about 82 bpm
-rng = np.random.default_rng(23)
+rng = np.random.default_rng(41)
 n = int(LENGTH * SR)
 hz = lambda m: 440 * 2 ** ((m - 69) / 12)
 
@@ -44,12 +44,12 @@ def pluck(note, seconds=2.2):
 
 
 # MIDI notes, bass first
-EM, C, G, D = [40, 55, 59, 62, 66], [48, 55, 59, 64, 67], [43, 50, 55, 59, 62], [50, 57, 62, 64, 69]
-AM, BM = [45, 52, 57, 60, 64], [47, 54, 57, 62, 66]
-# the question, the tunnel, the water turns, the dry bed, the dam goes up, the lake
-CHORDS = [EM, C, G, D, EM] + [C, G, AM, D, EM, C, D] + [G, D, EM, C, G, D, EM] + [AM, C, EM, D, AM, C, D] + [G, D, EM, C, G, AM] + [EM, C, G, D, C, D, G, G]
-PLUCKS = [0.35, 0.45, 0.45, 0.4, 0.3] + [0.55] * 7 + [0.75] * 7 + [0.5] * 7 + [0.8] * 6 + [0.5, 0.6, 0.7, 0.7, 0.75, 0.6, 0.4, 0.0]
-RUN = [0.0] * 12 + [0.5, 0.8, 1, 1, 1, 0.8, 0.6] + [0.35] * 7 + [0.8, 1, 1, 1, 1, 0.7] + [0.3, 0.5, 0.7, 0.8, 0.8, 0.6, 0.2, 0.0]
+DM, BB, F, CC = [38, 53, 57, 62, 65], [46, 53, 58, 62, 65], [41, 53, 57, 60, 65], [48, 55, 60, 64, 67]
+GM, AM = [43, 50, 55, 58, 62], [45, 52, 57, 60, 64]
+# the question, the shaft, inside the machine, the ring and the jacks, the station, the train
+CHORDS = [DM, BB, F, CC, DM] + [BB, F, GM, CC, F] + [DM, BB, F, CC, GM, BB, CC] + [DM, F, BB, CC, DM, F, BB, CC, F] + [GM, DM, BB, F, CC, CC] + [DM, BB, F, CC, BB, CC, F, F]
+PLUCKS = [0.35, 0.45, 0.45, 0.4, 0.3] + [0.55] * 5 + [0.65] * 7 + [0.6] * 9 + [0.7] * 6 + [0.6, 0.7, 0.75, 0.7, 0.75, 0.6, 0.4, 0.0]
+RUN = [0.0, 0.0, 0.2, 0.3, 0.2] + [0.3, 0.5, 0.6, 0.6, 0.7] + [0.8] * 7 + [0.6, 0.7, 0.8, 0.8, 0.5, 0.8, 1, 1, 0.8] + [0.8, 0.9, 1, 1, 1, 0.8] + [0.5, 0.7, 0.8, 0.9, 0.9, 0.7, 0.4, 0.0]
 assert len(CHORDS) == len(PLUCKS) == len(RUN) == BARS
 music = track()
 for bar, chord in enumerate(CHORDS):
