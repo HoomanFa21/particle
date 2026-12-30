@@ -23,7 +23,7 @@ try {
   page.on("console", (m) => ["error", "warning"].includes(m.type()) && console.error(m.text().slice(0, 900)));
   await page.goto(`http://127.0.0.1:${server.address().port}/index.html`);
   await page.evaluate(() => window.__hf.buildReady.scene);
-  const view = process.argv[3] ? JSON.parse(process.argv[3]) : [47, 32, 14, 55, -2.6, -7.2, 0, -130]; // camera, see window.__cover
+  const view = process.argv[3] ? JSON.parse(process.argv[3]) : undefined; // camera, see window.__cover
   await page.evaluate((view) => {
     window.__cover(view);
     document.getElementById("view").style.filter = "saturate(1.06) contrast(1.08) brightness(1.04)";

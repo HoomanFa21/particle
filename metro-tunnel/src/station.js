@@ -51,6 +51,20 @@ export function makeStation(scene) {
   }
   const front = lit(0x101c28, { roughness: 0.2 }), beam = new THREE.MeshBasicMaterial({ color: 0xfff6dc });
   cars.add(box(0.08, 1.1, 2.2, front, -0.2, 0.55, 0), box(0.1, 0.22, 0.5, beam, -0.18, -0.75, 0.85), box(0.1, 0.22, 0.5, beam, -0.18, -0.75, -0.85));
+  // a detailed nose, only for the cover: the film sees the train from the side
+  const nose = new THREE.Group(), white = lit(0xe9eef1, { roughness: 0.3 }), glassy = lit(0x0d1a26, { roughness: 0.12, metalness: 0.3 });
+  const rounded = (w, h, r, d, material, y, x) => { const s = new THREE.Shape(), a = w / 2, b = h / 2; s.moveTo(-a + r, -b); s.lineTo(a - r, -b); s.quadraticCurveTo(a, -b, a, -b + r); s.lineTo(a, b - r); s.quadraticCurveTo(a, b, a - r, b); s.lineTo(-a + r, b); s.quadraticCurveTo(-a, b, -a, b - r); s.lineTo(-a, -b + r); s.quadraticCurveTo(-a, -b, -a + r, -b); const m = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 3 }).rotateY(Math.PI / 2), material); m.position.set(x, y, 0); nose.add(m); };
+  rounded(2.62, 2.7, 0.35, 0.3, white, 0, -0.25);
+  rounded(2.2, 1.25, 0.22, 0.06, glassy, 0.38, 0.1);
+  rounded(2.5, 0.2, 0.08, 0.05, lit(AMBER), -0.72, 0.1);
+  rounded(2.3, 0.3, 0.1, 0.16, lit(0x1a232b), -1.2, 0.05);
+  for (const z of [-0.95, 0.95]) { const l = new THREE.Mesh(new THREE.SphereGeometry(0.2, 20, 14), beam); l.scale.x = 0.4; l.position.set(0.16, -0.46, z); nose.add(l); }
+  const badge = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.08, 32).rotateZ(Math.PI / 2), lit(0x1f7fc0, { emissive: 0x1f7fc0, emissiveIntensity: 0.4 }));
+  badge.position.set(0.2, -0.42, 0); nose.add(badge);
+  for (const [z, y, w, h, r] of [[0.17, 0, 0.07, 0.38, 0], [-0.17, 0, 0.07, 0.38, 0], [0.08, 0.05, 0.065, 0.29, 0.55], [-0.08, 0.05, 0.065, 0.29, -0.55]]) { const b = box(0.03, h, w, new THREE.MeshBasicMaterial({ color: 0xffffff }), 0.26, -0.42 + y, z); b.rotation.x = r; nose.add(b); }
+  nose.visible = false;
+  nose.name = "nose";
+  cars.add(nose);
   cars.position.set(0, AXIS + 0.02, 0);
   scene.add(shadowed(cars));
 

@@ -183,11 +183,12 @@ function caption(s) {
 window.addEventListener("hf-seek", (e) => renderAt(e.detail.time));
 window.__renderAt = renderAt;
 // The Instagram cover (cover.mjs).
-window.__cover = ([moment, turn, height, d, x, y, z, shift] = [47, 32, 14, 55, -2.6, -7.2, 0, -130]) => {
+window.__cover = ([moment, turn, height, d, x, y, z, shift] = [109.42, 48, 11, 43, 1.9, -8.2, 0, -175]) => {
   renderAt(filmTime(moment));
   captionEl.style.opacity = 0;
   for (const l of LABELS) l.el.style.opacity = l.line.style.opacity = 0;
   for (const a of [soilWay, drive, ...press]) a.group.visible = false;
+  scene.getObjectByName("nose").visible = true;
   aim(turn, height, d, x, y, z, shift);
   renderer.render(scene, camera);
 };
