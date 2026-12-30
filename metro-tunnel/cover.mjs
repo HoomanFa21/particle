@@ -23,15 +23,15 @@ try {
   page.on("console", (m) => ["error", "warning"].includes(m.type()) && console.error(m.text().slice(0, 900)));
   await page.goto(`http://127.0.0.1:${server.address().port}/index.html`);
   await page.evaluate(() => window.__hf.buildReady.scene);
-  const view = process.argv[3] ? JSON.parse(process.argv[3]) : undefined; // optional camera, see window.__cover
+  const view = process.argv[3] ? JSON.parse(process.argv[3]) : [47, 32, 14, 55, -2.6, -7.2, 0, -130]; // camera, see window.__cover
   await page.evaluate((view) => {
     window.__cover(view);
-    document.getElementById("view").style.filter = "saturate(1.28) contrast(1.08) brightness(1.04)";
+    document.getElementById("view").style.filter = "saturate(1.06) contrast(1.08) brightness(1.04)";
     const el = document.createElement("div");
-    el.innerHTML = `<div style="position:absolute;inset:0;background:linear-gradient(rgba(6,20,42,.66),rgba(6,20,42,.6) 27%,rgba(6,20,42,0) 42%),linear-gradient(0deg,rgba(4,10,23,.3),rgba(4,10,23,0) 18%)"></div>
+    el.innerHTML = `<div style="position:absolute;inset:0;background:linear-gradient(rgba(6,20,42,.54),rgba(6,20,42,.46) 26%,rgba(6,20,42,0) 42%),linear-gradient(0deg,rgba(4,10,23,.3),rgba(4,10,23,0) 18%)"></div>
       <div style="position:absolute;left:0;width:1080px;top:262px;direction:rtl;text-align:center;font-weight:900;color:#fff;text-shadow:0 3px 10px rgba(2,8,20,.75),0 6px 44px rgba(2,8,20,.8)">
-        <div style="font-size:118px;line-height:1.4">وسط رودخونه</div>
-        <div style="font-size:118px;line-height:1.4">چطور <span style="color:#ffb54d">سد</span> می‌سازن؟</div></div>`;
+        <div style="font-size:118px;line-height:1.4"><span style="color:#ffb54d">مترو</span> رو چطور</div>
+        <div style="font-size:118px;line-height:1.4">زیر شهر می‌سازن؟</div></div>`;
     document.getElementById("root").append(el);
   }, view);
   await page.screenshot({ path: process.argv[2] ?? "renders/cover.png" });
