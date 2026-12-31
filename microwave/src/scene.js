@@ -62,14 +62,14 @@ scene.add(halo, dot, trail);
 // ---- the food through the film ----
 const OUT = 43; // where the plate stands in front of the oven at the start
 const outAt = (t) => OUT * (1 - smooth(9.6, 13.4, t));
-const VARIANTS = [[96.0, { ...SIZE }], [96.6, { a: 6.9, b: 6.9, h: 5.6, n: 2 }], [98.2, { a: 8.6, b: 6.2, h: 2.4, n: 5 }], [99.7, { a: 8.6, b: 6.2, h: 5.6, n: 5 }]];
+const VARIANTS = [[95.3, { ...SIZE }], [95.6, { a: 6.9, b: 6.9, h: 5.6, n: 2 }], [97.9, { a: 8.6, b: 6.2, h: 2.4, n: 5 }], [99.9, { a: 8.6, b: 6.2, h: 5.6, n: 5 }]];
 function shapeAt(t) {
-  if (t < 96 || t > 102.6) return SIZE;
+  if (t < 95.3 || t > 102.6) return SIZE;
   let s = { ...SIZE };
   for (let i = 1; i < VARIANTS.length; i++) { const k = smooth(VARIANTS[i][0], VARIANTS[i][0] + 0.7, t); for (const q in s) s[q] = mix(s[q], VARIANTS[i][1][q], k); }
   return s;
 }
-const placeAt = (t) => { const k = smooth(99.7, 100.4, t) * (1 - smooth(102.2, 103.2, t)); return [2.6 * k, 3.4 * k]; };
+const placeAt = (t) => { const k = smooth(99.9, 100.6, t) * (1 - smooth(102.2, 103.2, t)); return [2.6 * k, 3.4 * k]; };
 const cool = (heat, k) => { for (let i = 0; i < heat.length; i++) heat[i] *= k; };
 function setFood(t) {
   const th = angle(t), out = outAt(t), [dx, dz] = placeAt(t), s = shapeAt(t);
@@ -81,11 +81,11 @@ function setFood(t) {
   if (t < 30) { stillHeat(food.heat, 13); cool(food.heat, 1 - smooth(10.2, 13.2, t)); }
   else if (t < 55) { stillHeat(food.heat, 5 * smooth(31, 36, t)); }
   else if (t < TURN[0]) { stillHeat(food.heat, 0.82 * Math.max(0, Math.min(t, 80) - 61.5)); cool(food.heat, 1 - smooth(80.2, 82.2, t)); }
-  else if (t < 96) { turningHeat(food.heat, t); cool(food.heat, 1 - smooth(95.0, 96, t)); }
+  else if (t < 95.3) { turningHeat(food.heat, t); cool(food.heat, 1 - smooth(94.5, 95.2, t)); }
   else {
-    const a = [...VARIANTS].reverse().find(([at]) => t >= at)?.[0] ?? 96, next = VARIANTS.find(([at]) => at > t)?.[0] ?? 102.4;
+    const a = [...VARIANTS].reverse().find(([at]) => t >= at)?.[0] ?? 95.3, next = VARIANTS.find(([at]) => at > t)?.[0] ?? 102.4;
     // the grid sits on the food, which may be turned: heat it where it stands in the oven
-    const c = Math.cos(th), q = Math.sin(th), dose = 0.3 * (5.6 / Math.max(3, s.h)) * 9 * smooth(a + 0.35, a + 1.35, t), away = 1 - smooth(next - 0.12, next + 0.02, t);
+    const c = Math.cos(th), q = Math.sin(th), dose = 0.3 * (5.6 / Math.max(3, s.h)) * 9 * smooth(a + 0.35, a + 1.1, t), away = 1 - smooth(next - 0.12, next + 0.02, t);
     for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) { const x = -11.5 + (23 * (i + 0.5)) / NX, z = -11.5 + (23 * (j + 0.5)) / NZ; food.heat[j * NX + i] = away * (1 - Math.exp(-dose * power(x * c + z * q + dx, -x * q + z * c + dz))); }
   }
   food.update();
@@ -116,8 +116,8 @@ const PATH = [
   [57.4, ...MAIN],
   [80.0, ...MAIN],
   [83.0, 0, 86, 86, 0, 5, 0, 60],
-  [94.6, 0, 86, 86, 0, 5, 0, 60],
-  [97.0, 0, 48, 90, 0, 6, 0, 60],
+  [93.8, 0, 86, 86, 0, 5, 0, 60],
+  [96.4, 0, 48, 90, 0, 6, 0, 60],
   [101.8, 0, 48, 90, 0, 6, 0, 60],
   [104.6, -7, 16, 72, 0, 6.2, 0, 60],
   [114.5, 6, 14, 68, 0, 6.2, 0, 60],
@@ -164,7 +164,7 @@ function setSite(t, s) {
   inward.forEach((a, i) => a.set(smooth(110.8 + i * 0.1, 112 + i * 0.1, t), s, fade(t, 110.8, 116)));
   rings.forEach((r, i) => { r.material.uniforms.uShow.value = fade(t, 63.5 + i * 3.2, 80.6, 0.5); r.visible = r.material.uniforms.uShow.value > 0; });
   // the followed point: brighter trail where the field is stronger
-  const show = fade(t, 82.4, 95.4, 0.6), th = angle(t), R = Math.hypot(...POINT), len = Math.min(th, 2 * Math.PI * 0.97), py = S + h + 0.5;
+  const show = fade(t, 82.4, 94.9, 0.6), th = angle(t), R = Math.hypot(...POINT), len = Math.min(th, 2 * Math.PI * 0.97), py = S + h + 0.5;
   dot.visible = halo.visible = trail.visible = show > 0;
   if (show) {
     const [px, pz] = turned(...POINT, th);
@@ -196,8 +196,8 @@ const LABELS = [
   { text: "انرژی بیشتر", from: 72.4, to: 80, at: [230, 1195], to3: topAt(HOT[0], 2.6), warm: true },
   { text: "انرژی کمتر", from: 72.9, to: 80, at: [850, 1195], to3: topAt(COLD[0], 2.6) },
   { text: "مسیر یک نقطه", from: 84, to: 89, at: [540, 500], to3: () => dot.position.toArray(), mint: true },
-  { text: "شکل", from: 96.8, to: 98.3, at: [540, 500], to3: () => [0, 7.5, 0] },
-  { text: "ضخامت", from: 98.4, to: 99.9, at: [540, 500], to3: () => [0, 4.6, 0] },
+  { text: "شکل", from: 95.8, to: 97.9, at: [540, 500], to3: () => [0, 7.5, 0] },
+  { text: "ضخامت", from: 98.0, to: 99.9, at: [540, 500], to3: () => [0, 4.6, 0] },
   { text: "جای غذا", from: 100, to: 102, at: [540, 500], to3: () => [2.6, 7.7, 3] },
   { text: "وسطش هنوز سرده", from: 116.2, to: 121, at: [540, 1330], to3: [0, S + 2.6, 0.1] },
 ].map((l) => {

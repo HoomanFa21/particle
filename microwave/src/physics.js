@@ -29,7 +29,7 @@ export function power(x, z) {
 }
 
 // The turntable: angle at a moment, still at the ends.
-export const TURN = [82.6, 95.6], SPEED = (2 * Math.PI) / 6.2;
+export const TURN = [82.6, 95.0], SPEED = (2 * Math.PI) / 6.2;
 export const angle = (t) => { const a = Math.min(Math.max(t, TURN[0]), TURN[1]) - TURN[0], L = TURN[1] - TURN[0], e = 1.2; const ramp = (u) => (u < e ? (u * u) / (2 * e) : u - e / 2); return SPEED * (a < L - e ? ramp(a) : ramp(L - e) + (a - L + e) - (a - L + e) ** 2 / (2 * e)); };
 export const turned = (x, z, th) => [x * Math.cos(th) + z * Math.sin(th), -x * Math.sin(th) + z * Math.cos(th)]; // as three.js turns about y
 
