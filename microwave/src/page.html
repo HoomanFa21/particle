@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fa">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <link rel="stylesheet" href="assets/katex.css" />
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Vazir"; src: url("assets/fonts/Vazirmatn.woff2") format("woff2"); font-weight: 100 900; font-display: block; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #071326; }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: "Vazir", sans-serif; color: #eef4fa; }
+      #view, #overlay { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+      .label { position: absolute; left: 0; top: 0; direction: rtl; white-space: nowrap; opacity: 0; font-weight: 700; font-size: 42px; line-height: 1.4;
+               padding: 6px 24px 11px; border-radius: 14px; background: rgba(5,15,32,.92); border: 2.5px solid #8fc4ee; color: #dcefff; }
+      .label.mint { border-color: #5cf0b8; color: #c9ffe9; }
+      .label.warm { border-color: #ffbe55; color: #ffe0a3; }
+      #veil { position: absolute; inset: 0; background: #0a1a2c; opacity: 0; }
+      #key { position: absolute; left: 0; top: 212px; width: 1080px; direction: rtl; display: flex; justify-content: center; gap: 22px; }
+      .chip { display: flex; align-items: center; gap: 16px; padding: 8px 24px 10px; border-radius: 40px; background: rgba(5,15,32,.82); font-size: 32px; font-weight: 700; opacity: 0; white-space: nowrap; }
+      .chip small { font-size: 28px; font-weight: 500; color: #c2d2e0; }
+      .bar { width: 120px; height: 20px; border-radius: 10px; background: linear-gradient(to left, #5277ad, #cbbcad 34%, #ffa23c 64%, #f7441d); }
+      .math { position: absolute; left: 0; width: 1080px; top: 402px; direction: ltr; text-align: center; font-size: 46px; color: #c9ffe9; opacity: 0; text-shadow: 0 2px 14px rgba(3,10,22,.9); }
+      .math .katex-display { margin: 0; }
+      .term { position: absolute; left: 0; width: 1080px; top: 288px; direction: rtl; text-align: center; font-size: 66px; font-weight: 900; color: #fff; opacity: 0; text-shadow: 0 3px 12px rgba(2,8,20,.9), 0 0 50px rgba(2,8,20,.8); }
+      #captionBox { position: absolute; left: 130px; width: 820px; bottom: 400px; height: 170px; display: flex; justify-content: center; align-items: flex-end; }
+      #caption { direction: rtl; text-align: center; font-size: 48px; font-weight: 700; line-height: 1.5; padding: 9px 26px 15px; border-radius: 18px;
+                 background: rgba(4,11,24,.88); color: #fff; text-wrap: balance; max-width: 800px; opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__LENGTH__" data-width="1080" data-height="1920">
+      <canvas id="view" width="1080" height="1920"></canvas>
+      <div id="veil"></div>
+      <svg id="overlay" viewBox="0 0 1080 1920"></svg>
+      <div id="labels"></div>
+      
+      <div id="key">
+        <div class="chip" id="keyField"><svg width="96" height="48" viewBox="0 0 96 48"><path id="keyWave" fill="none" stroke="#5cf0b8" stroke-width="5" stroke-linecap="round" /></svg>میدان موج</div>
+        <div class="chip" id="keyHeat">دمای غذا<small>سرد</small><span class="bar"></span><small>داغ</small></div>
+      </div>
+      <div class="math" id="eqWave">$$\nabla^2 E = \dfrac{1}{c^2}\,\dfrac{\partial^2 E}{\partial t^2}$$</div>
+      <div class="math" id="eqStand">$$E = 2E_0\,\sin(kx)\,\cos(\omega t)$$</div>
+      <div class="term" id="termDi">گرمایش دی‌الکتریک</div>
+      <div class="term" id="termSt">موج ایستاده</div>
+      <div class="term" id="termCo">رسانش</div>
+      <div id="captionBox"><div id="caption"></div></div>
+    </div>
+    <script>
+      window.__hf = window.__hf || {};
+      window.__hf.buildReady = window.__hf.buildReady || {};
+      window.__hf.buildReady.scene = new Promise((resolve) => (window.__sceneReady = resolve));
+      const timeline = gsap.timeline({ paused: true });
+      timeline.to({}, { duration: __LENGTH__ });
+      window.__timelines = window.__timelines || {};
+      window.__timelines.main = timeline;
+    </script>
+    <script type="importmap">{ "imports": { "three": "./assets/vendor/three.module.js" } }</script>
+    <script type="module" src="assets/scene.js"></script>
+  </body>
+</html>
