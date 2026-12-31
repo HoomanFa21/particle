@@ -87,6 +87,9 @@ function setFood(t) {
   const v = t < 95.3 ? 0 : [...VARIANTS].reverse().find(([at]) => t >= at)[0], n = VARIANTS.find(([at]) => at > t)?.[0] ?? 102.4;
   food.u.uTint.value = t < 30 ? fade(t, 3.0, 11.6, 1.8) : t < 55 ? 1 : t < 82 ? Math.min(smooth(60.6, 63.6, t), 1 - smooth(80.2, 81.7, t)) : t < 95.3 ? Math.min(smooth(83, 85.4, t), 1 - smooth(94.4, 95.2, t)) : t < 103 ? Math.min(smooth(v + 0.3, v + 0.9, t), 1 - smooth(n - 0.35, n, t)) : smooth(104.5, 106, t);
   food.u.uNatural.value = t > 20 && t < 55 ? 1 : 0;
+  // the chicken comes cold out of the fridge; inside the oven, before the heat view, only a little of that shows
+  food.u.uCold.value = 1 - 0.45 * fade(t, 15, 60.6, 2);
+  food.u.uSheen.value = t < 30 ? 0.12 : 0.5;
   steam(t, food.group.position, 1 - smooth(9.4, 11, t));
 }
 
@@ -254,6 +257,7 @@ window.__cover = ([turn, height, d, x, yy, z, shift] = [4, 25, 122, 7.0, 7, 6, -
   oven.roof.visible = true;
   look.lamp.intensity = 800;
   food.u.uNatural.value = 1;
+  food.u.uCold.value = 0.4;
   const front = new THREE.DirectionalLight(0xffdcb0, 1.6);
   front.position.set(-20, 30, 90);
   scene.add(front);
