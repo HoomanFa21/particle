@@ -22,7 +22,7 @@ Mint green is always the field, blue to red always the heat of the food.
 
 The recording stays out of git. For a new take: set `START`, `PAUSES` and replace `PHRASES` in
 `src/timeline.js` by the recording's own times (each phrase keeps its cue time), run
-`VOICE_GAIN=6.5 node voice.mjs recording.m4a`, render, mix.sh. `MUSIC_LUFS=-28 ./mix.sh` makes the music quieter.
+`VOICE_GAIN=5 node voice.mjs recording.m4a`, render, mix.sh. `MUSIC_LUFS=-28 ./mix.sh` makes the music quieter.
 
 Sources: [FDA, Microwave Ovens](https://www.fda.gov/radiation-emittingproducts/resourcesforyouradiationemittingproducts/ucm252762.htm)
 (magnetron, reflection, water molecules, conduction inside thick food) and
