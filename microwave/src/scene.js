@@ -114,7 +114,7 @@ const PATH = [
   [101.8, 0, 48, 90, 0, 6, 0, 60],
   [104.6, -7, 17, 78, 0.8, 6.2, 0, 60],
   [114.5, 6, 15, 75, 0.9, 6.2, 0, 60],
-  [LENGTH, 0, 13, 69, 0.9, 5.8, 0, 60],
+  [120, 0, 13, 69, 0.9, 5.8, 0, 60],
 ];
 function pathAt(t) {
   let i = 0;
@@ -124,6 +124,9 @@ function pathAt(t) {
   const tan = (j, k) => { if (j === 0 || j === PATH.length - 1) return 0; const a = slope(j - 1, k), b = slope(j, k); return a * b <= 0 ? 0 : (2 * a * b) / (a + b); };
   return PATH[i].map((v, k) => (k === 0 ? t : (1 + 2 * u) * (1 - u) ** 2 * v + u * (1 - u) ** 2 * w * tan(i, k) + u * u * (3 - 2 * u) * PATH[i + 1][k] + u * u * (u - 1) * w * tan(i + 1, k)));
 }
+// the closing shot: the chicken of the opening again, one side hot, the other cold
+const CLOSE = 121.2, closing = (t) => t > CLOSE, held = (t) => (closing(t) ? 5.2 + 0.45 * (t - CLOSE) : t);
+const closeAt = (t) => { const k = (t - CLOSE) / (LENGTH - CLOSE); return [mix(10, -4, k), 36, mix(76, 90, k), 0, 2, OUT, 60]; };
 function aim(turn, height, d, x, yy, z, shift) {
   const az = THREE.MathUtils.degToRad(turn), el = THREE.MathUtils.degToRad(height);
   camera.position.set(x + d * Math.cos(el) * Math.sin(az), yy + d * Math.sin(el), z + d * Math.cos(el) * Math.cos(az));
@@ -179,6 +182,8 @@ const topAt = (x, z) => [x, over(x, z, 0.1), z], first = (x) => [x, over(x, 0) -
 const LABELS = [
   { text: "داغ", from: 3.6, to: 9.4, at: [250, 560], to3: first(-4.7), warm: true },
   { text: "هنوز سرد", from: 5.0, to: 9.4, at: [800, 560], to3: first(4.6) },
+  { text: "داغ", from: 122.4, to: 130, at: [250, 560], to3: first(-4.7), warm: true },
+  { text: "سرد", from: 123.2, to: 130, at: [800, 560], to3: first(4.6) },
   { text: "مگنترون", from: 17.6, to: 23, at: [540, 330], to3: [MAG[0] + 2, MAG[1] + 2.6, MAG[2]], warm: true },
   { text: "ورود موج", from: 24, to: 28, at: [800, 400], to3: [17, PORT.y + 1, PORT.z], mint: true },
   { text: "بازتاب از دیواره", from: 28, to: 32, at: [270, 400], to3: [-16.4, PORT.y + 0.4, 2.6], mint: true },
@@ -193,7 +198,7 @@ const LABELS = [
   { text: "شکل", from: 95.8, to: 97.9, at: [540, 500], to3: () => [0, 7.0, 0] },
   { text: "ضخامت", from: 98.0, to: 99.9, at: [540, 500], to3: () => [0, 4.6, 0] },
   { text: "جای غذا", from: 100, to: 102, at: [540, 500], to3: () => [2.6, 9.4, 3] },
-  { text: "وسطش هنوز سرده", from: 116.2, to: 121, at: [540, 1330], to3: [-1, S + 3.4, 1.8] },
+  { text: "وسطش هنوز سرده", from: 116.2, to: 120.9, at: [540, 1330], to3: [-1, S + 3.4, 1.8] },
 ].map((l) => {
   const el = document.createElement("div"), stroke = l.warm ? "#ffb13d" : l.mint ? "#2ff5d6" : "#8fc4ee";
   el.className = `label${l.warm ? " warm" : l.mint ? " mint" : ""}`;
@@ -214,8 +219,8 @@ function renderAt(seconds) {
   const s = Math.min(seconds, FILM), t = cueTime(s);
   let cam = camera;
   if (inside(t)) { molecules.set(t); cam = molecules.camera; renderer.render(molecules.scene, cam); }
-  else { aim(...pathAt(t).slice(1)); setSite(t, s); renderer.render(scene, camera); }
-  veil.style.opacity = Math.max(1 - Math.abs(clamp01((t - 36.9) / 1.4) * 2 - 1), 1 - Math.abs(clamp01((t - 54.8) / 0.8) * 2 - 1)) ** 0.7;
+  else { aim(...(closing(t) ? closeAt(t) : pathAt(t).slice(1))); setSite(held(t), s); renderer.render(scene, camera); }
+  veil.style.opacity = Math.max(1 - Math.abs(clamp01((t - 36.9) / 1.4) * 2 - 1), 1 - Math.abs(clamp01((t - 54.8) / 0.8) * 2 - 1), 1 - Math.abs(clamp01((t - CLOSE + 0.45) / 0.9) * 2 - 1)) ** 0.7;
   const kf = Math.max(fade(t, 21.6, 36.8), fade(t, 39.6, 54.8), fade(t, 56.4, 102.4), fade(t, 104.8, 110.8)), kh = Math.max(fade(t, 32, 36.8), fade(t, 47.5, 54.8), fade(t, 61, 119.9, 0.4));
   keyField.style.opacity = kf; keyHeat.style.opacity = kh;
   wave.setAttribute("d", Array.from({ length: 41 }, (_, i) => `${i ? "L" : "M"}${i * 2.4} ${24 - 17 * swing(s) * Math.sin((i / 40) * Math.PI * 4)}`).join(""));

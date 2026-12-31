@@ -1,7 +1,7 @@
 // Narration, captions and the film clock. The scene is written in cue time (the shot table).
 // The film clock follows Hooman's recording.
-export const LENGTH = 116;
-export const CUE_LENGTH = 120;
+export const LENGTH = 121;
+export const CUE_LENGTH = 128;
 
 // How a recording is laid into the film: it starts at START (s into the recording) and extra room
 // is opened inside existing silences, [recording time, seconds]. Nothing is cut out.
@@ -48,6 +48,8 @@ export const PHRASES = [
   [104.52, 107.25, null, "همون اتفاقی که دسته‌ی قاشق رو توی چای داغ می‌کنه."],
   [108.29, 110.05, 114.3, "برای همین ممکنه سطح غذا داغ باشه"],
   [110.22, 112.15, 116.9, "و وسطش هنوز سرد مونده باشه."],
+  [113.3, 116.6, 121.6, "پس دفعه‌ی بعد که یه طرف غذات داغ بود و یه طرفش سرد،"],
+  [116.8, 118.2, null, "دیگه دلیلش رو می‌دونی."],
 ];
 // The opening can be swapped on its own: it ends at HOOK_END (film s), in a silence, and parts.sh
 // renders it as its own part. For a new hook put its captions here, [start, end, text] in film
