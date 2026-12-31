@@ -6,16 +6,21 @@ export const shadowed = (g) => { g.traverse((o) => { if (o.isMesh) o.castShadow 
 export const NOISE = `
   float h21(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
   float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }`;
-// Cold slate blue, pale, orange, red. A colour scale without numbers.
-export const RAMP = `vec3 ramp(float t){ t = clamp(t, 0., 1.); vec3 a = vec3(.085,.175,.40), b = vec3(.60,.50,.42), c = vec3(1.,.36,.045), d = vec3(.93,.055,.012);
-  return t < .40 ? mix(a, b, smoothstep(0., .40, t)) : t < .66 ? mix(b, c, smoothstep(.40, .66, t)) : mix(c, d, smoothstep(.66, 1., t)); }`;
+// Cold light blue, pale, orange, red. A colour scale without numbers.
+export const RAMP = `vec3 ramp(float t){ t = clamp(t, 0., 1.); vec3 a = vec3(.20,.42,.88), b = vec3(.80,.74,.64), c = vec3(1.,.36,.045), d = vec3(.93,.055,.012);
+  return t < .46 ? mix(a, b, smoothstep(.06, .46, t)) : t < .68 ? mix(b, c, smoothstep(.46, .68, t)) : mix(c, d, smoothstep(.68, 1., t)); }`;
 // A lit material that can drop pixels and recolour itself; vW is the place in the world, vL on the object.
 export function patch(material, { uniforms = {}, discard = "false", color = "", glow = "", head = "", key }) {
   material.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, uniforms);
-    s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vW, vL;")
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvL = transformed; vW = (modelMatrix * vec4(transformed, 1.)).xyz;");
-    s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vW, vL;\n${NOISE}\n${RAMP}\n${head}`)
+    s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vW, vL; varying float vSeed;")
+      .replace("#include <begin_vertex>", `#include <begin_vertex>
+        { vec4 q = vec4(transformed, 1.); vSeed = .5;
+        #ifdef USE_INSTANCING
+          q = instanceMatrix * q; vSeed = fract(sin(dot(instanceMatrix[3].xyz, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+        #endif
+        vL = q.xyz; vW = (modelMatrix * q).xyz; }`);
+    s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vW, vL; varying float vSeed;\n${NOISE}\n${RAMP}\n${head}`)
       .replace("#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>\nif (${discard}) discard;`)
       .replace("#include <color_fragment>", `#include <color_fragment>\n${color}`)
       .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>\n${glow}`);

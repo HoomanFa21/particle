@@ -47,24 +47,32 @@ export function turningHeat(out, t) {
     const th = angle(TURN[0] + (k + 0.5) * dt), c = Math.cos(th), s = Math.sin(th);
     for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) { const x = spot(i, NX), z = spot(j, NZ); out[j * NX + i] += dt * power(x * c + z * s, -x * s + z * c); }
   }
-  for (let i = 0; i < out.length; i++) out[i] = heatOf(0.3 * out[i]);
+  for (let i = 0; i < out.length; i++) out[i] = heatOf(0.44 * out[i]);
 }
 
 // The cut through a thick piece: waves fade on the way in, then the heat itself creeps inwards.
+// The outline of the mound: height at 0 (middle) .. 1 (rim), as a part of the full height.
+export const profile = (k) => Math.max(0, 1 - Math.min(1, k) ** 3.6) ** 0.54;
 export const CX = 64, CY = 26, CUT = [104.4, 119.8], CUT_FPS = 10;
-export const CUTS = (w, h) => {
-  const hx = w / CX, hy = h / CY, T = new Float32Array(CX * CY), frames = [], sub = 8, dt = 1 / (CUT_FPS * sub), D = 0.034;
-  const q = Array.from({ length: CX * CY }, (_, n) => {
-    const x = ((n % CX) + 0.5) * hx, y = (Math.floor(n / CX) + 0.5) * hy, d = 0.62;
-    return (Math.exp(-x / d) + Math.exp(-(w - x) / d) + 1.1 * Math.exp(-(h - y) / d) + 0.75 * Math.exp(-y / d)) * (1 + 0.16 * Math.sin(x * 1.03 + 0.8));
+export const CUTS = (a, h) => {
+  const hx = (2 * a) / CX, hy = h / CY, T = new Float32Array(CX * CY), frames = [], sub = 8, dt = 1 / (CUT_FPS * sub), D = 0.034;
+  const edge = Array.from({ length: 401 }, (_, i) => { const x = -Math.cos((i / 400) * Math.PI); return [x * a, h * profile(Math.abs(x))]; });
+  const at = (n) => [-a + ((n % CX) + 0.5) * hx, (Math.floor(n / CX) + 0.5) * hy];
+  const inside = Array.from({ length: CX * CY }, (_, n) => { const [x, y] = at(n); return y < h * profile(Math.abs(x) / a); });
+  const cells = inside.flatMap((v, n) => (v ? [n] : [])), near = inside.map((v, n) => { // cells outside copy their neighbour, for smooth edges
+    if (v) return n;
+    const [x, y] = at(n); let best = 1e9, m = n;
+    for (const c of cells) { const [p, q] = at(c), d = (p - x) ** 2 + (q - y) ** 2; if (d < best) { best = d; m = c; } }
+    return m;
   });
+  const q = inside.map((v, n) => { if (!v) return 0; const [x, y] = at(n); let d = 1e9; for (const [p, r] of edge) d = Math.min(d, Math.hypot(p - x, r - y)); return (1.15 * Math.exp(-d / 0.66) + 0.75 * Math.exp(-y / 0.62)) * (1 + 0.16 * Math.sin(x * 1.03 + 0.8)); });
   for (let f = 0; f <= (CUT[1] - CUT[0]) * CUT_FPS; f++) {
-    frames.push(T.slice());
+    frames.push(T.map((_, n) => T[near[n]]));
     const t = CUT[0] + f / CUT_FPS, on = 0.68 * smooth(104.4, 105.6, t) * (1 - 0.85 * smooth(109, 111, t));
     for (let s = 0; s < sub; s++) {
-      const old = T.slice();
-      for (let j = 0; j < CY; j++) for (let i = 0; i < CX; i++) {
-        const n = j * CX + i, c = old[n], l = i ? old[n - 1] : c, r = i < CX - 1 ? old[n + 1] : c, b = j ? old[n - CX] : c, u = j < CY - 1 ? old[n + CX] : c;
+      const old = T.slice(), side = (n, m, ok) => (ok && inside[m] ? old[m] : old[n]);
+      for (const n of cells) {
+        const i = n % CX, c = old[n], l = side(n, n - 1, i > 0), r = side(n, n + 1, i < CX - 1), b = side(n, n - CX, n >= CX), u = side(n, n + CX, n < CX * (CY - 1));
         T[n] = c + dt * (D * ((l + r - 2 * c) / hx ** 2 + (b + u - 2 * c) / hy ** 2) + on * q[n] * Math.max(0, 1 - c));
       }
     }

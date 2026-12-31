@@ -40,14 +40,14 @@ const add = (a) => (scene.add(a.group), a), y = PORT.y, AMBER = [1, 0.62, 0.16];
 const way = add(flowArrow([[22.6, y, -3], [17, y, -3], [2, y, -0.4], [-16.2, y, 2.6]], 0.26, MINT, { pulses: 3, speed: 1 }));
 const bounce = add(flowArrow([[-16.2, y, 2.6], [-12, y - 1.6, 3.2], [-7.6, y - 3.4, 3.9], [-3.4, 9.6, 4.4]], 0.26, MINT, { pulses: 2, speed: 1 }));
 const S = 2.3, h = SIZE.h;
-const enter = [[-13.6, S + 2.8, -9.5, S + 2.8], [13.6, S + 2.8, 9.5, S + 2.8], [-4.5, S + h + 5.6, -4.5, S + h + 0.9], [0, S + h + 5.6, 0, S + h + 0.9], [4.5, S + h + 5.6, 4.5, S + h + 0.9]].map(([a, b, c, d]) => add(flowArrow([[a, b, 0.5], [(a + c) / 2, (b + d) / 2, 0.5], [c, d, 0.5]], 0.17, MINT, { pulses: 1.4, speed: 1.2 })));
-const inward = [[-7.4, 2.9, -3.7, 2.9], [7.4, 2.9, 3.7, 2.9], [-3.4, 5.0, -2.0, 3.5], [3.4, 5.0, 2.0, 3.5]].map(([a, b, c, d]) => add(flowArrow([[a, S + b, 0.4], [(a + c) / 2, S + (b + d) / 2, 0.4], [c, S + d, 0.4]], 0.13, [1, 0.93, 0.80], { pulses: 1, speed: 0.9 })));
+const enter = [[-13.6, S + 2.0, -9.5, S + 2.0], [13.6, S + 2.0, 9.5, S + 2.0], [-4.5, S + h + 5.6, -4.5, S + h + 0.9], [0, S + h + 5.6, 0, S + h + 0.9], [4.5, S + h + 5.6, 4.5, S + h + 0.9]].map(([a, b, c, d]) => add(flowArrow([[a, b, 0.5], [(a + c) / 2, (b + d) / 2, 0.5], [c, d, 0.5]], 0.17, MINT, { pulses: 1.4, speed: 1.2 })));
+const inward = [[-7.4, 2.0, -3.7, 2.0], [7.4, 2.0, 3.7, 2.0], [-3.4, 4.1, -2.0, 2.9], [3.4, 4.1, 2.0, 2.9]].map(([a, b, c, d]) => add(flowArrow([[a, S + b, 0.4], [(a + c) / 2, S + (b + d) / 2, 0.4], [c, S + d, 0.4]], 0.13, [1, 0.93, 0.80], { pulses: 1, speed: 0.9 })));
 
 // ---- the two spots of the main shot, and the followed point of the turntable shot ----
 export const HOT = [-4.7, 0], COLD = [4.5, 0];
 const ringM = () => new THREE.ShaderMaterial({ transparent: true, depthTest: false, uniforms: { uShow: { value: 0 } }, vertexShader: "varying vec2 v; void main(){ v = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
   fragmentShader: "uniform float uShow; varying vec2 v; void main(){ float r = length(v), w = fwidth(r); float a = 1. - smoothstep(.13, .13 + w, abs(r - 2.75)); float b = 1. - smoothstep(.26, .26 + w, abs(r - 2.75)); gl_FragColor = vec4(mix(vec3(.02,.05,.09), vec3(1.), a), max(a, b * .7) * uShow); }" });
-const rings = [HOT, COLD].map(([x, z]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(7, 7).rotateX(-Math.PI / 2), ringM()); m.position.set(x, S + h + 0.1, z); m.renderOrder = 5; scene.add(m); return m; });
+const rings = [HOT, COLD].map(([x, z]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(7, 7).rotateX(-Math.PI / 2), ringM()); m.position.set(x, S + h - 0.25, z); m.renderOrder = 5; scene.add(m); return m; });
 const POINT = [5.6, 2.2], TRAIL = 220;
 const dot = new THREE.Mesh(new THREE.SphereGeometry(0.62, 28, 20), new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false, transparent: true }));
 const halo = new THREE.Mesh(new THREE.SphereGeometry(0.86, 28, 20), new THREE.MeshBasicMaterial({ color: 0x06121f, depthTest: false, transparent: true }));
@@ -62,14 +62,14 @@ scene.add(halo, dot, trail);
 // ---- the food through the film ----
 const OUT = 43; // where the plate stands in front of the oven at the start
 const outAt = (t) => OUT * (1 - smooth(9.6, 13.4, t));
-const VARIANTS = [[95.3, { ...SIZE }], [95.6, { a: 6.9, b: 6.9, h: 5.6, n: 2 }], [97.9, { a: 8.6, b: 6.2, h: 2.4, n: 5 }], [99.9, { a: 8.6, b: 6.2, h: 5.6, n: 5 }]];
+const VARIANTS = [[95.3, { ...SIZE }], [95.6, { a: 6.4, b: 6.4, h: SIZE.h, n: 2 }], [97.9, { ...SIZE, h: 2.0 }], [99.9, { ...SIZE }]];
 function shapeAt(t) {
   if (t < 95.3 || t > 102.6) return SIZE;
   let s = { ...SIZE };
   for (let i = 1; i < VARIANTS.length; i++) { const k = smooth(VARIANTS[i][0], VARIANTS[i][0] + 0.7, t); for (const q in s) s[q] = mix(s[q], VARIANTS[i][1][q], k); }
   return s;
 }
-const placeAt = (t) => { const k = smooth(99.9, 100.6, t) * (1 - smooth(102.2, 103.2, t)); return [2.6 * k, 3.4 * k]; };
+const placeAt = (t) => { const k = smooth(99.9, 100.6, t) * (1 - smooth(102.2, 103.2, t)); return [2.3 * k, 2.4 * k]; };
 const cool = (heat, k) => { for (let i = 0; i < heat.length; i++) heat[i] *= k; };
 function setFood(t) {
   const th = angle(t), out = outAt(t), [dx, dz] = placeAt(t), s = shapeAt(t);
@@ -77,7 +77,7 @@ function setFood(t) {
   food.group.rotation.y = oven.table.rotation.y = th;
   food.shape(s);
   const [lx, lz] = turned(dx, dz, -th);
-  food.lump.position.x = lx; food.lump.position.z = lz;
+  food.all.position.x = lx; food.all.position.z = lz;
   if (t < 30) { stillHeat(food.heat, 13); cool(food.heat, 1 - smooth(10.2, 13.2, t)); }
   else if (t < 55) { stillHeat(food.heat, 5 * smooth(31, 36, t)); }
   else if (t < TURN[0]) { stillHeat(food.heat, 0.82 * Math.max(0, Math.min(t, 80) - 61.5)); cool(food.heat, 1 - smooth(80.2, 82.2, t)); }
@@ -85,24 +85,26 @@ function setFood(t) {
   else {
     const a = [...VARIANTS].reverse().find(([at]) => t >= at)?.[0] ?? 95.3, next = VARIANTS.find(([at]) => at > t)?.[0] ?? 102.4;
     // the grid sits on the food, which may be turned: heat it where it stands in the oven
-    const c = Math.cos(th), q = Math.sin(th), dose = 0.3 * (5.6 / Math.max(3, s.h)) * 9 * smooth(a + 0.35, a + 1.1, t), away = 1 - smooth(next - 0.12, next + 0.02, t);
+    const c = Math.cos(th), q = Math.sin(th), dose = 0.3 * (SIZE.h / Math.max(2.8, s.h)) * 12 * smooth(a + 0.35, a + 1.1, t), away = 1 - smooth(next - 0.12, next + 0.02, t);
     for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) { const x = -11.5 + (23 * (i + 0.5)) / NX, z = -11.5 + (23 * (j + 0.5)) / NZ; food.heat[j * NX + i] = away * (1 - Math.exp(-dose * power(x * c + z * q + dx, -x * q + z * c + dz))); }
   }
   food.update();
   const sect = t > 103 ? 1 : 0;
   food.u.uSect.value = sect;
-  food.u.uHalf.value = food.section.visible = t > 104 ? 1 : 0;
+  food.u.uHalf.value = t > 104 ? 1 : 0;
+  food.section.visible = t > 104;
+  food.sides.visible = t <= 104;
   if (sect) { food.cutHeat(t); food.group.rotation.y = 0; }
   food.u.uTint.value = t < 30 ? smooth(3.0, 4.8, t) : 1;
   steam(t, food.group.position, 1 - smooth(9.4, 11, t));
 }
 
 // ---- camera: [time, turn, height (degrees), distance, target x, y, z, shift up in px] ----
-const MAIN = [0, 36, 80, 0, 8.4, 0, 90];
+const MAIN = [0, 37, 84, 0, 7.8, 0, 90];
 const PATH = [
-  [0, -26, 24, 92, 0, 4, OUT - 6, 60],
-  [4.6, -10, 32, 72, 0, 2, OUT, 60],
-  [8.8, 5, 31, 74, 0, 2, OUT, 60],
+  [0, -26, 32, 92, 0, 4, OUT - 6, 60],
+  [4.6, -10, 37, 78, 0, 2, OUT, 60],
+  [8.8, 5, 37, 80, 0, 2, OUT, 60],
   [13.4, -16, 28, 118, 4, 8, 6, 60],
   [16.2, -18, 38, 150, 7.5, 8, 0, 40],
   [18.0, -10, 36, 74, 22.5, 11, -2, 40],
@@ -199,7 +201,7 @@ const LABELS = [
   { text: "شکل", from: 95.8, to: 97.9, at: [540, 500], to3: () => [0, 7.5, 0] },
   { text: "ضخامت", from: 98.0, to: 99.9, at: [540, 500], to3: () => [0, 4.6, 0] },
   { text: "جای غذا", from: 100, to: 102, at: [540, 500], to3: () => [2.6, 7.7, 3] },
-  { text: "وسطش هنوز سرده", from: 116.2, to: 121, at: [540, 1330], to3: [0, S + 2.6, 0.1] },
+  { text: "وسطش هنوز سرده", from: 116.2, to: 121, at: [540, 1330], to3: [0, S + 2.0, 0.1] },
 ].map((l) => {
   const el = document.createElement("div"), stroke = l.warm ? "#ffbe55" : l.mint ? "#5cf0b8" : "#8fc4ee";
   el.className = `label${l.warm ? " warm" : l.mint ? " mint" : ""}`;
@@ -252,7 +254,7 @@ function caption(s) {
 window.addEventListener("hf-seek", (e) => renderAt(e.detail.time));
 window.__renderAt = renderAt;
 // The Instagram cover (cover.mjs): the whole oven, door open, the slab inside half hot and half cold.
-window.__cover = ([turn, height, d, x, yy, z, shift] = [5, 17, 152, 8.4, 9, 8, -150]) => {
+window.__cover = ([turn, height, d, x, yy, z, shift] = [4, 24, 126, 6.4, 7, 8, -170]) => {
   renderAt(filmTime(79.6));
   for (const el of document.querySelectorAll(".label, .chip, .math, .term, #caption, #overlay")) el.style.opacity = 0;
   for (const o of [waves.sheet, waves.holder, ...rings]) o.visible = false;
