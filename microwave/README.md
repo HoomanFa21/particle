@@ -24,7 +24,7 @@ Turquoise is always the field, blue to red always the heat of the food.
 
 The recording stays out of git. For a new take: set `START`, `PAUSES` and replace `PHRASES` in
 `src/timeline.js` by the recording's own times (each phrase keeps its cue time), run
-`VOICE_GAIN=3.5 node voice.mjs recording.m4a`, render, mix.sh. `MUSIC_LUFS=-28 ./mix.sh` makes the music quieter.
+`VOICE_GAIN=1 node voice.mjs recording.m4a`, render, mix.sh. `MUSIC_LUFS=-28 ./mix.sh` makes the music quieter.
 
 Sources: [FDA, Microwave Ovens](https://www.fda.gov/radiation-emittingproducts/resourcesforyouradiationemittingproducts/ucm252762.htm)
 (magnetron, reflection, water molecules, conduction inside thick food) and
@@ -32,5 +32,5 @@ Sources: [FDA, Microwave Ovens](https://www.fda.gov/radiation-emittingproducts/r
 own effect on the field is left out, waves are slowed down, the times are not real times.
 
 A new hook alone: put its captions in `HOOK` (`src/timeline.js`), run
-`VOICE_GAIN=3.5 node voice.mjs recording.m4a hook.m4a <start>`, delete `renders/parts/000.mp4`, then
+`VOICE_GAIN=1 node voice.mjs recording.m4a hook.m4a <start>`, delete `renders/parts/000.mp4`, then
 `./parts.sh` and `./mix.sh`. The other parts stay as they are.
