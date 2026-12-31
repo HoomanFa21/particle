@@ -51,14 +51,14 @@ export function turningHeat(out, t) {
 }
 
 // The cut through a thick piece: waves fade on the way in, then the heat itself creeps inwards.
-// The outline of the mound: height at 0 (middle) .. 1 (rim), as a part of the full height.
-export const profile = (k) => Math.max(0, 1 - Math.min(1, k) ** 3.6) ** 0.54;
-export const CX = 64, CY = 26, CUT = [104.4, 119.8], CUT_FPS = 10;
-export const CUTS = (a, h) => {
+// solid(x, y) is below 0 inside the food; the grid covers -a..a and 0..h.
+export const CX = 70, CY = 26, CUT = [104.4, 119.8], CUT_FPS = 10;
+export const CUTS = (a, h, solid) => {
   const hx = (2 * a) / CX, hy = h / CY, T = new Float32Array(CX * CY), frames = [], sub = 8, dt = 1 / (CUT_FPS * sub), D = 0.034;
-  const edge = Array.from({ length: 401 }, (_, i) => { const x = -Math.cos((i / 400) * Math.PI); return [x * a, h * profile(Math.abs(x))]; });
+  const edge = [], fine = 0.15; // places where the outline crosses a fine grid
+  for (let x = -a; x < a; x += fine) for (let y = 0; y < h + 1; y += fine) { const v = solid(x, y) < 0; if (v !== solid(x + fine, y) < 0 || v !== solid(x, y + fine) < 0) edge.push([x + fine / 2, y + fine / 2]); }
   const at = (n) => [-a + ((n % CX) + 0.5) * hx, (Math.floor(n / CX) + 0.5) * hy];
-  const inside = Array.from({ length: CX * CY }, (_, n) => { const [x, y] = at(n); return y < h * profile(Math.abs(x) / a); });
+  const inside = Array.from({ length: CX * CY }, (_, n) => { const [x, y] = at(n); return solid(x, y) < 0; });
   const cells = inside.flatMap((v, n) => (v ? [n] : [])), near = inside.map((v, n) => { // cells outside copy their neighbour, for smooth edges
     if (v) return n;
     const [x, y] = at(n); let best = 1e9, m = n;

@@ -49,7 +49,13 @@ export const PHRASES = [
   [108.29, 110.05, 114.3, "برای همین ممکنه سطح غذا داغ باشه"],
   [110.22, 112.15, 116.9, "و وسطش هنوز سرد مونده باشه."],
 ];
-export const CAPTIONS = PHRASES.map(([a, b, , text]) => [film(a), film(b), text]);
+// The opening can be swapped on its own: it ends at HOOK_END (film s), in a silence, and parts.sh
+// renders it as its own part. For a new hook put its captions here, [start, end, text] in film
+// seconds, and leave PHRASES alone: they also pin the scene, and the rest must not move.
+export const HOOK_END = 9;
+export const HOOK = null;
+const SPOKEN = PHRASES.map(([a, b, , text]) => [film(a), film(b), text]);
+export const CAPTIONS = HOOK ? [...HOOK, ...SPOKEN.filter(([a]) => a > HOOK_END)] : SPOKEN;
 
 const KEYS = [[0, 0], ...PHRASES.filter((p) => p[2] !== null).map(([a, , cue]) => [film(a), cue]), [LENGTH, CUE_LENGTH]];
 // Monotone cubic through the keys, so the camera speeds up and slows down smoothly.

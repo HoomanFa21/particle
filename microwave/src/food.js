@@ -1,88 +1,55 @@
-// A plate of saffron rice, made of grains.
-// The rice carries the schematic temperature; the food's own colours stay visible under it.
+// A whole roast chicken on a plate (and, for a few seconds, a drumstick and a flat fillet).
+// The skin carries the schematic temperature; the food's own colours stay visible under it.
 import * as THREE from "three";
-import { NX, NZ, REACH, CX, CY, CUT, CUT_FPS, CUTS, clamp01, mix, profile } from "./physics.js";
-import { lit, patch, seeded } from "./kit.js";
-export const SIZE = { a: 8.6, b: 6.0, h: 4.7, n: 2.8 };
-const AROUND = 120, RINGS = 34, GRAINS = 9000, CUT_GRAINS = 2600;
+import { NX, NZ, REACH, CX, CY, CUT, CUTS, clamp01, mix } from "./physics.js";
+import { lit, patch } from "./kit.js";
+import { SOLIDS, mesh, halfAt } from "./chicken.js";
+export { topOf } from "./chicken.js";
+export const SIZE = { a: 8.6, b: 6.4, h: 7.2 };
+// half length, half width, height of each piece
+export const PIECES = { whole: SIZE, leg: { a: 6.6, b: 3.2, h: 5.2 }, fillet: { a: 7.4, b: 4.4, h: 1.9 } };
+const SLICE = 1.7, WIDE = 10; // the cut goes through one breast; the cut's grid is 2 * WIDE long
 
 export function makeFood(scene) {
-  const texture = (w, h) => { const t = new THREE.DataTexture(new Float32Array(w * h), w, h, THREE.RedFormat, THREE.FloatType); t.minFilter = t.magFilter = THREE.LinearFilter; return t; };
-  const top = texture(NX, NZ), cut = texture(CX, CY), frames = CUTS(SIZE.a, SIZE.h);
-  const u = { uTop: { value: top }, uCutT: { value: cut }, uNatural: { value: 0 }, uTint: { value: 1 }, uSect: { value: 0 }, uHalf: { value: 0 }, uH: { value: SIZE.h }, uA: { value: SIZE.a } };
-  const head = `uniform sampler2D uTop, uCutT; uniform float uNatural, uTint, uSect, uHalf, uH, uA;
+  const texture = (w, h) => { const t = new THREE.DataTexture(new Float32Array(w * h), w, h, THREE.RedFormat, THREE.FloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t; };
+  const top = texture(NX, NZ), cut = texture(CX, CY), solid = (x, y) => halfAt(x, y, SLICE), frames = CUTS(WIDE, SIZE.h, solid);
+  const u = { uTop: { value: top }, uCutT: { value: cut }, uNatural: { value: 0 }, uTint: { value: 1 }, uSect: { value: 0 }, uHalf: { value: 0 }, uH: { value: SIZE.h } };
+  const head = `uniform sampler2D uTop, uCutT; uniform float uNatural, uTint, uSect, uHalf, uH;
     float heatAt(vec3 p){
       float t = texture2D(uTop, p.xz / ${(2 * REACH).toFixed(1)} + .5).r, k = clamp(p.y / uH, 0., 1.);
       t *= mix(.72, 1., smoothstep(0., .7, k));
-      return mix(t, texture2D(uCutT, vec2(p.x / (2. * uA) + .5, k)).r, uSect); }
-    vec3 warm(vec3 own, vec3 p, float much){ // the heat colour over the food's own colour
-      float T = heatAt(p); much *= mix(1., smoothstep(.30, .52, T), uNatural); float g = dot(own, vec3(.36,.5,.14));
-      return mix(own, ramp(T) * mix(.50, 1.25, smoothstep(.1, .8, g)), much * uTint); }`;
-  const glow = (k, base = 0.1) => `{ float T = heatAt(vL); totalEmissiveRadiance += ramp(T) * uTint * mix(1., smoothstep(.30, .52, T), uNatural) * ${k.toFixed(2)} * (${base.toFixed(2)} + .55 * smoothstep(.45, 1., T)); }`;
-  const half = "uHalf > .5 && vL.z > .001";
-  const saffron = "smoothstep(5.0, 2.4, length((vL.xz - vec2(.4, -.2)) * vec2(.72, 1.)) + 3.0 * (vSeed - .5)) * smoothstep(.55, .8, vL.y / uH)";
-  // rice: the bed under the grains, the grains, and the cut face
-  const bedM = patch(new THREE.MeshLambertMaterial({ color: 0xffffff }), { uniforms: u, head, discard: half, color: "diffuseColor.rgb = warm(vec3(.50,.46,.39), vL, .92);", glow: glow(0.5), key: "bed" });
-  const faceM = patch(lit(0xffffff, { roughness: 0.9, side: THREE.DoubleSide }), { uniforms: u, head, color: "diffuseColor.rgb = warm(vec3(.74,.70,.62), vL, .78);", glow: glow(0.5), key: "face" });
-  const grainM = (much, key, discard, base = 0.1) => patch(new THREE.MeshLambertMaterial({ color: 0xffffff }), { uniforms: u, head, discard, color: `{ vec3 own = mix(vec3(.93,.90,.83), vec3(.80,.76,.67), vSeed); own = mix(own, vec3(1.,.47,.01), ${saffron}); diffuseColor.rgb = warm(own, vL, ${much}) * mix(.72, 1.22, fract(vSeed * 7.3)); }`, glow: glow(0.75, base), key });
-  const grainG = new THREE.SphereGeometry(1, 6, 4).scale(0.135, 0.125, 0.47);
-  const grains = new THREE.InstancedMesh(grainG, grainM(".97", "grain", half), GRAINS), cutGrains = new THREE.InstancedMesh(grainG, grainM(".95", "cutgrain", "vL.z > .34", 0.3), CUT_GRAINS);
-
-  const pos = new Float32Array((RINGS + 1) * (AROUND + 1) * 3), index = [];
-  for (let r = 0; r < RINGS; r++) for (let i = 0; i < AROUND; i++) { const a = r * (AROUND + 1) + i, b = a + AROUND + 1; index.push(a, a + 1, b, a + 1, b + 1, b); }
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-  geometry.setIndex(index);
-  const bed = new THREE.Mesh(geometry, bedM);
-  const M = 70, cg = new THREE.BufferGeometry(), cpos = new Float32Array((M + 1) * 6), ci = [];
-  for (let i = 0; i < M; i++) ci.push(2 * i, 2 * i + 2, 2 * i + 1, 2 * i + 1, 2 * i + 2, 2 * i + 3);
-  cg.setAttribute("position", new THREE.BufferAttribute(cpos, 3));
-  cg.setIndex(ci);
-  const face = new THREE.Mesh(cg, faceM), section = new THREE.Group();
-  section.add(face, cutGrains);
-
-  const rim = (phi, n) => (Math.abs(Math.cos(phi)) ** n + Math.abs(Math.sin(phi)) ** n) ** (-1 / n);
-  const bump = (x, z) => 0.17 * Math.sin(x * 1.1 + 0.6) * Math.cos(z * 1.3) + 0.12 * Math.sin(x * 2.3 + z * 1.9);
-  const surface = (s, phi, k) => { const R = rim(phi, s.n), x = R * Math.cos(phi) * s.a * k, z = R * Math.sin(phi) * s.b * k; return [x, s.h * profile(k) + bump(x, z) * (1 - k ** 4), z]; };
-  // where each grain lies: random, but the same in every frame
-  const rnd = seeded(5077), seeds = Array.from({ length: GRAINS }, () => [rnd() * 2 * Math.PI, Math.min(0.995, rnd() ** 0.47), rnd() * Math.PI * 2, (rnd() - 0.5) * 0.9, rnd() * 0.20 - 0.04, 0.8 + rnd() * 0.4]);
-  const A = new THREE.Vector3(), B = new THREE.Vector3(), N = new THREE.Vector3(), P = new THREE.Vector3(), D = new THREE.Vector3(), S = new THREE.Vector3(), Q = new THREE.Quaternion(), m4 = new THREE.Matrix4(), Z = new THREE.Vector3(0, 0, 1);
-  let last = "";
-  function shape(s) {
-    const key = JSON.stringify(s);
-    if (key === last) return;
-    last = key;
-    let q = 0;
-    for (let r = 0; r <= RINGS; r++) for (let i = 0; i <= AROUND; i++) { const v = surface(s, (i / AROUND) * 2 * Math.PI, Math.sin((r / RINGS) * Math.PI * 0.5)); pos[q++] = v[0]; pos[q++] = v[1]; pos[q++] = v[2]; }
-    geometry.attributes.position.needsUpdate = true;
-    geometry.computeVertexNormals();
-    seeds.forEach(([phi, k, turn, tilt, out, size], i) => {
-      P.set(...surface(s, phi, k));
-      A.set(...surface(s, phi, Math.max(0, k - 0.02))).sub(P).negate().normalize();
-      B.set(...surface(s, phi + 0.03, k)).sub(P).normalize();
-      N.crossVectors(B, A).normalize();
-      if (N.y < 0) N.negate();
-      D.copy(A).multiplyScalar(Math.cos(turn)).addScaledVector(B, Math.sin(turn)).normalize().addScaledVector(N, tilt * 0.7).normalize();
-      Q.setFromUnitVectors(Z, D);
-      grains.setMatrixAt(i, m4.compose(P.addScaledVector(N, out), Q, S.setScalar(size)));
-    });
-    grains.instanceMatrix.needsUpdate = true;
-    q = 0;
-    for (let i = 0; i <= M; i++) { const x = -Math.cos((i / M) * Math.PI), y = Math.max(0.01, s.h * profile(Math.abs(x)) + bump(x * s.a, 0) * (1 - x ** 4)); cpos[q++] = x * s.a; cpos[q++] = 0; cpos[q++] = 0; cpos[q++] = x * s.a; cpos[q++] = y; cpos[q++] = 0; }
-    cg.attributes.position.needsUpdate = true;
-    cg.computeVertexNormals();
-    u.uH.value = s.h; u.uA.value = s.a;
-  }
-  { // the grains in the cut face
-    const r = seeded(911);
-    for (let i = 0; i < CUT_GRAINS;) {
-      const x = r() * 2 - 1, y = r();
-      if (y > profile(Math.abs(x)) - 0.01) continue;
-      D.set(r() - 0.5, r() - 0.5, (r() - 0.5) * 0.5).normalize();
-      cutGrains.setMatrixAt(i++, m4.compose(P.set(x * SIZE.a, y * SIZE.h, -0.02 + r() * 0.1), Q.setFromUnitVectors(Z, D), S.setScalar(0.85 + r() * 0.35)));
-    }
-  }
-  shape(SIZE);
+      return mix(t, texture2D(uCutT, vec2(p.x / ${(2 * WIDE).toFixed(1)} + .5, k)).r, uSect); }
+    vec3 warm(vec3 own, vec3 p, float much, float light){ // the heat colour over the food's own colour
+      float T = heatAt(p); much *= mix(1., smoothstep(.30, .52, T), uNatural);
+      return mix(own, ramp(T) * light, much * uTint); }
+    float h31(vec3 p){ p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
+    float n3(vec3 p){ p += 40.; vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); vec2 o = vec2(1., 0.);
+      return mix(mix(mix(h31(i), h31(i + o.xyy), f.x), mix(h31(i + o.yxy), h31(i + o.xxy), f.x), f.y), mix(mix(h31(i + o.yyx), h31(i + o.xyx), f.x), mix(h31(i + o.yxx), h31(i + o.xxx), f.x), f.y), f.z); }
+    float skin(vec3 p){ return .55 * n3(p * .55) + .28 * n3(p * 1.5) + .17 * n3(p * 5.); }`;
+  const glow = (k, base) => `{ float T = heatAt(vL); totalEmissiveRadiance += ramp(T) * uTint * mix(1., smoothstep(.30, .52, T), uNatural) * ${k.toFixed(2)} * (${base.toFixed(2)} + .55 * smoothstep(.45, 1., T)); }`;
+  // golden skin: browner on top and where the noise says so, paler in the folds; cream bone ends
+  const skinM = patch(new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.34, envMapIntensity: 0.9 }), {
+    uniforms: u, head, discard: `uHalf > .5 && vL.z > ${SLICE.toFixed(2)}`, key: "skin",
+    color: `{ float open = vColor.r, bone = vColor.g, n = skin(vL);
+      vec3 own = mix(vec3(.74,.36,.085), vec3(.52,.165,.026), smoothstep(.30, .62, n));
+      own = mix(own, vec3(.20,.045,.009), .9 * smoothstep(.45, .85, n + .26 * smoothstep(.35, 1., vL.y / uH) - .05));
+      own = mix(own, vec3(.86,.80,.66), bone);
+      float shade = mix(.42, 1.08, smoothstep(.35, .95, open));
+      diffuseColor.rgb = warm(own, vL, .93, mix(.62, 1.15, smoothstep(.3, .7, n))) * shade; }`,
+    glow: `{ vec3 q = vL * 5.; float e = .12, b = n3(q) + .5 * n3(q * 2.7), w = 1. - vColor.g;
+      vec3 d = vec3(n3(q + vec3(e,0,0)) + .5 * n3((q + vec3(e,0,0)) * 2.7), n3(q + vec3(0,e,0)) + .5 * n3((q + vec3(0,e,0)) * 2.7), n3(q + vec3(0,0,e)) + .5 * n3((q + vec3(0,0,e)) * 2.7)) - b;
+      roughnessFactor = mix(roughnessFactor, .62, uTint * mix(1., smoothstep(.30, .52, heatAt(vL)), uNatural)); // the heat view is less shiny
+      normal = normalize(normal - .11 * w / e * (mat3(viewMatrix) * d)); }${glow(0.5, 0.12)}` });
+  // the cut face: pale meat with fibres, a brown line of skin round it
+  const FW = 200, FH = 80, outline = texture(FW, FH);
+  for (let j = 0; j < FH; j++) for (let i = 0; i < FW; i++) outline.image.data[j * FW + i] = solid(-WIDE + (2 * WIDE * (i + 0.5)) / FW, (SIZE.h * 1.05 * (j + 0.5)) / FH);
+  u.uOutline = { value: outline };
+  const side = `texture2D(uOutline, vec2(vL.x / ${(2 * WIDE).toFixed(1)} + .5, vL.y / ${(SIZE.h * 1.05).toFixed(3)})).r`;
+  const faceM = patch(lit(0xffffff, { roughness: 0.75, side: THREE.DoubleSide }), { uniforms: u, head: `uniform sampler2D uOutline;${head}`, discard: `${side} > 0.`, key: "face",
+    color: `{ float e = ${side}, f = vn(vec2(vL.x * 1.1 + vL.y * .5, vL.y * 6. - vL.x * 1.6)), g = vn(vL.xy * 5.); vec3 own = mix(vec3(.74,.52,.33), vec3(.90,.74,.54), .7 * f + .3 * g);
+      diffuseColor.rgb = mix(warm(own, vL, .86, mix(.72, 1.2, .7 * f + .3 * g)), vec3(.40,.11,.018), smoothstep(-.24, -.14, e)); }`, glow: glow(0.6, 0.3) });
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(2 * WIDE, SIZE.h * 1.05).translate(0, SIZE.h * 0.525, SLICE), faceM), section = new THREE.Group();
+  section.add(face);
 
   // a deep blue glazed plate with a gold rim
   const lathe = (list, material) => new THREE.Mesh(new THREE.LatheGeometry(list.map(([x, y]) => new THREE.Vector2(x, y)), 128), material);
@@ -91,16 +58,18 @@ export function makeFood(scene) {
   gold.position.y = 1.22;
   plate.add(gold);
   plate.position.y = 1.85;
-  const lump = new THREE.Group();
+  const lump = new THREE.Group(), pieces = Object.fromEntries(Object.entries(SOLIDS).map(([k, s]) => [k, new THREE.Mesh(mesh(s), skinM)]));
   lump.position.y = 2.3;
-  lump.add(bed, grains, section);
+  lump.add(...Object.values(pieces), section);
   const all = new THREE.Group(), group = new THREE.Group();
   all.add(plate, lump);
   group.add(all);
-  group.traverse((o) => { if (o.isMesh) { o.castShadow = o !== face && o !== cutGrains && o !== grains; o.receiveShadow = true; o.frustumCulled = false; } });
+  group.traverse((o) => { if (o.isMesh) { o.castShadow = o !== face; o.receiveShadow = true; o.frustumCulled = false; } });
   scene.add(group);
   return {
-    group, all, u, shape, heat: top.image.data, section,
+    group, all, u, heat: top.image.data, section,
+    // how much of each piece is on the plate, 0..1 each
+    show(parts, h) { for (const k in pieces) { const v = parts[k] ?? 0; pieces[k].visible = v > 0.01; pieces[k].scale.setScalar(Math.max(v, 0.01)); } u.uH.value = h; },
     update() { top.needsUpdate = true; },
     cutHeat(t) {
       const f = clamp01((t - CUT[0]) / (CUT[1] - CUT[0])) * (frames.length - 1), i = Math.min(frames.length - 2, Math.floor(f)), k = f - i;
