@@ -1,13 +1,13 @@
 """Original music bed for the reel: python3 music.py music.wav seconds
-The same pads and plucked string as the earlier films, with its own harmony and a slow
-running figure in the low strings that follows the machine."""
+The same pads and plucked string as the earlier films, with its own harmony. The pads swell and
+fade like two waves that meet, most of all while the standing wave is on screen."""
 import sys, wave
 import numpy as np
 
 SR, LENGTH = 48000, float(sys.argv[2])
 BARS = 40
 BAR = LENGTH / BARS  # about 82 bpm
-rng = np.random.default_rng(41)
+rng = np.random.default_rng(77)
 n = int(LENGTH * SR)
 hz = lambda m: 440 * 2 ** ((m - 69) / 12)
 
@@ -46,16 +46,19 @@ def pluck(note, seconds=2.2):
 # MIDI notes, bass first
 DM, BB, F, CC = [38, 53, 57, 62, 65], [46, 53, 58, 62, 65], [41, 53, 57, 60, 65], [48, 55, 60, 64, 67]
 GM, AM = [43, 50, 55, 58, 62], [45, 52, 57, 60, 64]
-# the question, the shaft, inside the machine, the ring and the jacks, the station, the train
-CHORDS = [DM, BB, F, CC, DM] + [BB, F, GM, CC, F] + [DM, BB, F, CC, GM, BB, CC] + [DM, F, BB, CC, DM, F, BB, CC, F] + [GM, DM, BB, F, CC, CC] + [DM, BB, F, CC, BB, CC, F, F]
-PLUCKS = [0.35, 0.45, 0.45, 0.4, 0.3] + [0.55] * 5 + [0.65] * 7 + [0.6] * 9 + [0.7] * 6 + [0.6, 0.7, 0.75, 0.7, 0.75, 0.6, 0.4, 0.0]
-RUN = [0.0, 0.0, 0.2, 0.3, 0.2] + [0.3, 0.5, 0.6, 0.6, 0.7] + [0.8] * 7 + [0.6, 0.7, 0.8, 0.8, 0.5, 0.8, 1, 1, 0.8] + [0.8, 0.9, 1, 1, 1, 0.8] + [0.5, 0.7, 0.8, 0.9, 0.9, 0.7, 0.4, 0.0]
-assert len(CHORDS) == len(PLUCKS) == len(RUN) == BARS
+EB, D_ = [39, 55, 58, 62, 67], [50, 54, 57, 62, 66]
+# the two bites, into the oven, the waves, the molecules, the standing wave, the turntable, the cold middle
+CHORDS = [GM, EB, BB] + [F, GM] + [EB, BB, F, GM, CC] + [EB, BB, GM, F, EB, BB, F] + [GM, EB, BB, F, GM, EB, D_] + [BB, F, GM, EB, BB, F, D_] + [GM, EB, BB, F, GM, EB, BB, F, GM]
+PLUCKS = [0.3, 0.35, 0.4] + [0.45, 0.5] + [0.6] * 5 + [0.55, 0.6, 0.65, 0.7, 0.7, 0.6, 0.5] + [0.4, 0.45, 0.5, 0.5, 0.6, 0.65, 0.6] + [0.7] * 7 + [0.5, 0.5, 0.55, 0.6, 0.6, 0.5, 0.45, 0.3, 0.0]
+RUN = [0.0, 0.0, 0.2] + [0.3, 0.4] + [0.6, 0.7, 0.8, 0.8, 0.7] + [0.5, 0.7, 0.8, 0.9, 1, 0.9, 0.6] + [0.4, 0.4, 0.5, 0.5, 0.6, 0.7, 0.8] + [0.9, 1, 1, 1, 0.9, 0.9, 0.7] + [0.4, 0.4, 0.5, 0.5, 0.6, 0.5, 0.4, 0.2, 0.0]
+SWELL = [0.2] * 5 + [0.4] * 5 + [0.3] * 7 + [0.7] * 7 + [0.4] * 7 + [0.2] * 9
+assert len(CHORDS) == len(PLUCKS) == len(RUN) == len(SWELL) == BARS
 music = track()
 for bar, chord in enumerate(CHORDS):
     start = bar * BAR
     t = np.arange(int((BAR + 1.6) * SR)) / SR
     env = np.clip(t / 1.2, 0, 1) * np.clip((BAR + 1.6 - t) / 1.6, 0, 1)
+    env = env * (1 - SWELL[bar] * (0.5 - 0.5 * np.cos(2 * np.pi * (start + t) * 2 / BAR)))
     for k, note in enumerate(chord[1:]):
         f = hz(note)
         add(music, start, sum(np.sin(2 * np.pi * f * d * t) + 0.18 * np.sin(4 * np.pi * f * d * t) for d in (0.997, 1.003)) * env, 0.045, (-0.5, 0.5, -0.25, 0.25)[k])
