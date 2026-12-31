@@ -251,5 +251,25 @@ function caption(s) {
 }
 window.addEventListener("hf-seek", (e) => renderAt(e.detail.time));
 window.__renderAt = renderAt;
+// The Instagram cover (cover.mjs): the whole oven, door open, the slab inside half hot and half cold.
+window.__cover = ([turn, height, d, x, yy, z, shift] = [5, 17, 152, 8.4, 9, 8, -150]) => {
+  renderAt(filmTime(79.6));
+  for (const el of document.querySelectorAll(".label, .chip, .math, .term, #caption, #overlay")) el.style.opacity = 0;
+  for (const o of [waves.sheet, waves.holder, ...rings]) o.visible = false;
+  oven.cut.value = 99;
+  oven.roof.visible = true;
+  const lamp = new THREE.PointLight(0xffe2b8, 170, 70, 1.6);
+  lamp.position.set(9, 18.5, 7);
+  scene.add(lamp);
+  const front = new THREE.DirectionalLight(0xdfeaf5, 1.5);
+  front.position.set(10, 25, 90);
+  scene.add(front);
+  oven.roof.traverse((o) => { if (o.isMesh && o.material.color.getHex() === 0x3d4f60) o.material.color.set(0x7f95a6); });
+  for (let i = 0; i < food.heat.length; i++) food.heat[i] = clamp01(food.heat[i] * 1.45 - 0.22);
+  food.update();
+  aim(turn, height, d, x, yy, z, shift);
+  renderer.render(scene, camera);
+  scene.remove(lamp, front);
+};
 renderAt(0);
 document.fonts.load(`700 48px "Vazir"`, "موج").then(() => window.__sceneReady());
