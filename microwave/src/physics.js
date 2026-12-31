@@ -47,7 +47,7 @@ export function turningHeat(out, t) {
     const th = angle(TURN[0] + (k + 0.5) * dt), c = Math.cos(th), s = Math.sin(th);
     for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) { const x = spot(i, NX), z = spot(j, NZ); out[j * NX + i] += dt * power(x * c + z * s, -x * s + z * c); }
   }
-  for (let i = 0; i < out.length; i++) out[i] = heatOf(0.44 * out[i]);
+  for (let i = 0; i < out.length; i++) out[i] = heatOf(0.66 * out[i]);
 }
 
 // The cut through a thick piece: waves fade on the way in, then the heat itself creeps inwards.

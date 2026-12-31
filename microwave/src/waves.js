@@ -1,10 +1,10 @@
 // The microwaves: a sheet across the oven that shows fronts leaving the waveguide and bouncing off
 // the walls (mirror images of the source), then the standing pattern they add up to; and arrows
-// that show the electric field over the food. Mint green is always the field, never the heat.
+// that show the electric field over the food. Turquoise is always the field, never the heat.
 import * as THREE from "three";
 import { HALF, MODES, PEAK, field } from "./physics.js";
 import { PORT } from "./oven.js";
-export const MINT = [0.36, 1.0, 0.74], BEAT = 1.5; // seconds per swing, slowed down some billion times
+export const MINT = [0.10, 0.96, 0.80], BEAT = 1.5; // seconds per swing, slowed down some billion times
 export const swing = (s) => Math.cos((s * 2 * Math.PI) / BEAT);
 
 export function makeWaves(scene) {

@@ -2,6 +2,7 @@
 import * as THREE from "three";
 import { LENGTH as FILM, CUE_LENGTH as LENGTH, CAPTIONS, cueTime, filmTime } from "./timeline.js";
 import { TURN, angle, clamp01, fade, mix, power, smooth, stillHeat, turningHeat, turned, NX, NZ } from "./physics.js";
+import { makeLook } from "./look.js";
 import { makeOven, MAG, PORT } from "./oven.js";
 import { makeFood, SIZE } from "./food.js";
 import { makeWaves, MINT, swing } from "./waves.js";
@@ -16,22 +17,7 @@ renderer.setSize(W, H, false);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0.006, 0.016, 0.038);
-scene.fog = new THREE.Fog(scene.background, 190, 330);
-const sun = new THREE.DirectionalLight(0xffe9cf, 3.1);
-sun.position.set(-34, 78, 58);
-sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
-sun.shadow.bias = -0.0005;
-sun.shadow.normalBias = 0.08;
-Object.assign(sun.shadow.camera, { left: -52, right: 52, top: 52, bottom: -52, near: 10, far: 200 });
-const fill = new THREE.DirectionalLight(0xbcd8f2, 0.7);
-fill.position.set(60, 30, 70);
-scene.add(sun, sun.target, fill, new THREE.HemisphereLight(0xc4daea, 0x2b3a4c, 1.0));
-const counter = new THREE.Mesh(new THREE.PlaneGeometry(900, 900).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x0a2140, roughness: 0.8 }));
-counter.position.y = -2.3;
-counter.receiveShadow = true;
-scene.add(counter);
+const look = makeLook(scene, renderer);
 const oven = makeOven(scene), food = makeFood(scene), waves = makeWaves(scene), molecules = makeMolecules(), steam = makeSteam(scene);
 const camera = new THREE.PerspectiveCamera(30, W / H, 1, 600);
 
@@ -93,14 +79,16 @@ function setFood(t) {
   food.u.uSect.value = sect;
   food.u.uHalf.value = t > 104 ? 1 : 0;
   food.section.visible = t > 104;
-  food.sides.visible = t <= 104;
   if (sect) { food.cutHeat(t); food.group.rotation.y = 0; }
-  food.u.uTint.value = t < 30 ? smooth(3.0, 4.8, t) : 1;
+  // the rice keeps its own colour until the heat begins to matter, then the heat view comes in
+  const v = t < 95.3 ? 0 : [...VARIANTS].reverse().find(([at]) => t >= at)[0], n = VARIANTS.find(([at]) => at > t)?.[0] ?? 102.4;
+  food.u.uTint.value = t < 30 ? fade(t, 3.0, 11.6, 1.8) : t < 55 ? 1 : t < 82 ? Math.min(smooth(60.6, 63.6, t), 1 - smooth(80.2, 81.7, t)) : t < 95.3 ? Math.min(smooth(83, 85.4, t), 1 - smooth(94.4, 95.2, t)) : t < 103 ? Math.min(smooth(v + 0.3, v + 0.9, t), 1 - smooth(n - 0.35, n, t)) : smooth(104.5, 106, t);
+  food.u.uNatural.value = t > 20 && t < 55 ? 1 : 0;
   steam(t, food.group.position, 1 - smooth(9.4, 11, t));
 }
 
 // ---- camera: [time, turn, height (degrees), distance, target x, y, z, shift up in px] ----
-const MAIN = [0, 37, 84, 0, 7.8, 0, 90];
+const MAIN = [0, 38, 80, 0, 7.8, 0, 90];
 const PATH = [
   [0, -26, 32, 92, 0, 4, OUT - 6, 60],
   [4.6, -10, 37, 78, 0, 2, OUT, 60],
@@ -144,7 +132,8 @@ function aim(turn, height, d, x, yy, z, shift) {
 function setSite(t, s) {
   oven.cut.value = mix(60, -20, smooth(13.2, 15.8, t));
   oven.roof.visible = t < 15.9;
-  oven.group.visible = t < 104.4; // the last shot is only the food
+  oven.group.visible = t < 104.4;
+  look.lamp.intensity = 380 * (1 - 0.75 * smooth(103, 104.4, t)); // the last shot is only the food
   setFood(t);
   const u = waves.u, still = smooth(56.4, 60.4, t);
   u.uTime.value = s;
@@ -203,7 +192,7 @@ const LABELS = [
   { text: "جای غذا", from: 100, to: 102, at: [540, 500], to3: () => [2.6, 7.7, 3] },
   { text: "وسطش هنوز سرده", from: 116.2, to: 121, at: [540, 1330], to3: [0, S + 2.0, 0.1] },
 ].map((l) => {
-  const el = document.createElement("div"), stroke = l.warm ? "#ffbe55" : l.mint ? "#5cf0b8" : "#8fc4ee";
+  const el = document.createElement("div"), stroke = l.warm ? "#ffb13d" : l.mint ? "#2ff5d6" : "#8fc4ee";
   el.className = `label${l.warm ? " warm" : l.mint ? " mint" : ""}`;
   el.textContent = l.text;
   document.getElementById("labels").append(el);
@@ -254,24 +243,22 @@ function caption(s) {
 window.addEventListener("hf-seek", (e) => renderAt(e.detail.time));
 window.__renderAt = renderAt;
 // The Instagram cover (cover.mjs): the whole oven, door open, the slab inside half hot and half cold.
-window.__cover = ([turn, height, d, x, yy, z, shift] = [4, 24, 126, 6.4, 7, 8, -170]) => {
+window.__cover = ([turn, height, d, x, yy, z, shift] = [4, 25, 128, 6.6, 7, 6, -150]) => {
   renderAt(filmTime(79.6));
   for (const el of document.querySelectorAll(".label, .chip, .math, .term, #caption, #overlay")) el.style.opacity = 0;
   for (const o of [waves.sheet, waves.holder, ...rings]) o.visible = false;
   oven.cut.value = 99;
   oven.roof.visible = true;
-  const lamp = new THREE.PointLight(0xffe2b8, 170, 70, 1.6);
-  lamp.position.set(9, 18.5, 7);
-  scene.add(lamp);
-  const front = new THREE.DirectionalLight(0xdfeaf5, 1.5);
-  front.position.set(10, 25, 90);
+  look.lamp.intensity = 1100;
+  food.u.uNatural.value = 1;
+  const front = new THREE.DirectionalLight(0xffdcb0, 1.6);
+  front.position.set(-20, 30, 90);
   scene.add(front);
-  oven.roof.traverse((o) => { if (o.isMesh && o.material.color.getHex() === 0x3d4f60) o.material.color.set(0x7f95a6); });
+  steam(3, food.group.position, 1);
   for (let i = 0; i < food.heat.length; i++) food.heat[i] = clamp01(food.heat[i] * 1.45 - 0.22);
   food.update();
   aim(turn, height, d, x, yy, z, shift);
   renderer.render(scene, camera);
-  scene.remove(lamp, front);
 };
 renderAt(0);
 document.fonts.load(`700 48px "Vazir"`, "موج").then(() => window.__sceneReady());

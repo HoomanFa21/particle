@@ -16,9 +16,10 @@ makes the Instagram cover. Run `npm run build` first.
 - `src/physics.js`: standing waves of an empty 34 cm metal box at 2.45 GHz, heating by field squared,
   the turntable average, and the heat equation in the cut slab. `src/waves.js`: how the field is drawn.
 - `src/oven.js`, `src/food.js`, `src/molecules.js`, `src/steam.js`: the things on screen.
+- `src/look.js`: backdrop, lights, reflections.
 - `src/scene.js`: camera, labels, names and equations, what happens when.
 
-Mint green is always the field, blue to red always the heat of the food.
+Turquoise is always the field, blue to red always the heat of the food.
 
 The recording stays out of git. For a new take: set `START`, `PAUSES` and replace `PHRASES` in
 `src/timeline.js` by the recording's own times (each phrase keeps its cue time), run

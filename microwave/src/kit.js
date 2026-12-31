@@ -6,9 +6,9 @@ export const shadowed = (g) => { g.traverse((o) => { if (o.isMesh) o.castShadow 
 export const NOISE = `
   float h21(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
   float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }`;
-// Cold light blue, pale, orange, red. A colour scale without numbers.
-export const RAMP = `vec3 ramp(float t){ t = clamp(t, 0., 1.); vec3 a = vec3(.20,.42,.88), b = vec3(.80,.74,.64), c = vec3(1.,.36,.045), d = vec3(.93,.055,.012);
-  return t < .46 ? mix(a, b, smoothstep(.06, .46, t)) : t < .68 ? mix(b, c, smoothstep(.46, .68, t)) : mix(c, d, smoothstep(.68, 1., t)); }`;
+// Deep blue, cream like the rice itself, saffron, orange, red. A colour scale without numbers.
+export const RAMP = `vec3 ramp(float t){ t = clamp(t, 0., 1.); vec3 a = vec3(.001,.045,.42), b = vec3(.012,.17,.66), c = vec3(.93,.72,.40), d = vec3(1.,.33,.012), e = vec3(.96,.045,.006);
+  return t < .24 ? mix(a, b, t / .24) : t < .46 ? mix(b, c, smoothstep(.24, .46, t)) : t < .70 ? mix(c, d, smoothstep(.46, .70, t)) : mix(d, e, smoothstep(.70, .98, t)); }`;
 // A lit material that can drop pixels and recolour itself; vW is the place in the world, vL on the object.
 export function patch(material, { uniforms = {}, discard = "false", color = "", glow = "", head = "", key }) {
   material.onBeforeCompile = (s) => {

@@ -13,14 +13,16 @@
       #view, #overlay { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
       .label { position: absolute; left: 0; top: 0; direction: rtl; white-space: nowrap; opacity: 0; font-weight: 700; font-size: 42px; line-height: 1.4;
                padding: 6px 24px 11px; border-radius: 14px; background: rgba(5,15,32,.92); border: 2.5px solid #8fc4ee; color: #dcefff; }
-      .label.mint { border-color: #5cf0b8; color: #c9ffe9; }
-      .label.warm { border-color: #ffbe55; color: #ffe0a3; }
+      .label.mint { border-color: #2ff5d6; color: #c6fff5; }
+      .label.warm { border-color: #ffb13d; color: #ffe0a3; }
+      #view { filter: contrast(1.06) saturate(1.12); }
+      #vignette { position: absolute; inset: 0; background: radial-gradient(ellipse 78% 62% at 50% 46%, rgba(2,6,14,0) 55%, rgba(2,6,14,.62) 100%); }
       #veil { position: absolute; inset: 0; background: #0a1a2c; opacity: 0; }
       #key { position: absolute; left: 0; top: 212px; width: 1080px; direction: rtl; display: flex; justify-content: center; gap: 22px; }
       .chip { display: flex; align-items: center; gap: 16px; padding: 8px 24px 10px; border-radius: 40px; background: rgba(5,15,32,.82); font-size: 32px; font-weight: 700; opacity: 0; white-space: nowrap; }
       .chip small { font-size: 28px; font-weight: 500; color: #c2d2e0; }
-      .bar { width: 120px; height: 20px; border-radius: 10px; background: linear-gradient(to left, #7aadf0, #e6dfd2 40%, #ffa23c 66%, #f7441d); }
-      .math { position: absolute; left: 0; width: 1080px; top: 402px; direction: ltr; text-align: center; font-size: 46px; color: #c9ffe9; opacity: 0; text-shadow: 0 2px 14px rgba(3,10,22,.9); }
+      .bar { width: 120px; height: 20px; border-radius: 10px; background: linear-gradient(to left, #1450c8, #3f8ee0 24%, #f4d9a4 46%, #ff9a1f 70%, #f5300f); }
+      .math { position: absolute; left: 0; width: 1080px; top: 402px; direction: ltr; text-align: center; font-size: 46px; color: #c6fff5; opacity: 0; text-shadow: 0 2px 14px rgba(3,10,22,.9); }
       #eqWave { width: 730px; }
       .math .katex-display { margin: 0; }
       .term { position: absolute; left: 0; width: 1080px; top: 288px; direction: rtl; text-align: center; font-size: 66px; font-weight: 900; color: #fff; opacity: 0; text-shadow: 0 3px 12px rgba(2,8,20,.9), 0 0 50px rgba(2,8,20,.8); }
@@ -32,12 +34,13 @@
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-duration="__LENGTH__" data-width="1080" data-height="1920">
       <canvas id="view" width="1080" height="1920"></canvas>
+      <div id="vignette"></div>
       <div id="veil"></div>
       <svg id="overlay" viewBox="0 0 1080 1920"></svg>
       <div id="labels"></div>
       
       <div id="key">
-        <div class="chip" id="keyField"><svg width="96" height="48" viewBox="0 0 96 48"><path id="keyWave" fill="none" stroke="#5cf0b8" stroke-width="5" stroke-linecap="round" /></svg>میدان موج</div>
+        <div class="chip" id="keyField"><svg width="96" height="48" viewBox="0 0 96 48"><path id="keyWave" fill="none" stroke="#2ff5d6" stroke-width="5" stroke-linecap="round" /></svg>میدان موج</div>
         <div class="chip" id="keyHeat">دمای غذا<small>سرد</small><span class="bar"></span><small>داغ</small></div>
       </div>
       <div class="math" id="eqWave">$$\nabla^2 E = \dfrac{1}{c^2}\,\dfrac{\partial^2 E}{\partial t^2}$$</div>

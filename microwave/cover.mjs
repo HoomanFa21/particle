@@ -26,7 +26,7 @@ try {
   const view = process.argv[3] ? JSON.parse(process.argv[3]) : undefined; // camera, see window.__cover
   await page.evaluate((view) => {
     window.__cover(view);
-    document.getElementById("view").style.filter = "saturate(1.06) contrast(1.08) brightness(1.04)";
+    document.getElementById("view").style.filter = "saturate(1.08) contrast(1.08) brightness(1.04)";
     const el = document.createElement("div");
     el.innerHTML = `<div style="position:absolute;inset:0;background:linear-gradient(rgba(6,20,42,.54),rgba(6,20,42,.46) 26%,rgba(6,20,42,0) 42%),linear-gradient(0deg,rgba(4,10,23,.3),rgba(4,10,23,0) 18%)"></div>
       <div style="position:absolute;left:0;width:1080px;top:262px;direction:rtl;text-align:center;font-weight:900;color:#fff;text-shadow:0 3px 10px rgba(2,8,20,.75),0 6px 44px rgba(2,8,20,.8)">
