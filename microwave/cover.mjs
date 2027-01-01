@@ -28,10 +28,12 @@ try {
     window.__cover(view);
     document.getElementById("view").style.filter = "saturate(1.08) contrast(1.08) brightness(1.04)";
     const el = document.createElement("div");
-    el.innerHTML = `<div style="position:absolute;inset:0;background:linear-gradient(rgba(6,20,42,.54),rgba(6,20,42,.46) 26%,rgba(6,20,42,0) 42%),linear-gradient(0deg,rgba(4,10,23,.3),rgba(4,10,23,0) 18%)"></div>
-      <div style="position:absolute;left:0;width:1080px;top:262px;direction:rtl;text-align:center;font-weight:900;color:#fff;text-shadow:0 3px 10px rgba(2,8,20,.75),0 6px 44px rgba(2,8,20,.8)">
-        <div style="font-size:112px;line-height:1.4">کجای <span style="color:#ffb54d">مایکروویو</span></div>
-        <div style="font-size:112px;line-height:1.4">زودتر گرم می‌شه؟</div></div>`;
+    const tag = (text, x, y, color) => `<div style="position:absolute;left:${x}px;top:${y}px;transform:translate(-50%,-50%);font-weight:900;font-size:78px;line-height:1;padding:20px 40px 26px;border-radius:26px;color:#fff;background:${color};box-shadow:0 10px 40px rgba(2,8,20,.55)">${text}</div>`;
+    el.innerHTML = `<div style="position:absolute;inset:0;background:linear-gradient(rgba(5,16,36,.82),rgba(5,16,36,.62) 28%,rgba(5,16,36,0) 42%),linear-gradient(0deg,rgba(4,10,23,.55),rgba(4,10,23,0) 20%)"></div>
+      <div style="position:absolute;left:0;width:1080px;top:284px;direction:rtl;text-align:center;font-weight:900;color:#fff;text-shadow:0 3px 10px rgba(2,8,20,.75),0 6px 44px rgba(2,8,20,.8)">
+        <div style="font-size:150px;line-height:1.3">کجای <span style="color:#ffb54d">مایکروویو</span></div>
+        <div style="font-size:134px;line-height:1.3">زودتر گرم می‌شه؟</div></div>
+      ${tag("داغ", 200, 1510, "#e8340f")}${tag("سرد", 880, 1510, "#1c63dd")}`;
     document.getElementById("root").append(el);
   }, view);
   await page.screenshot({ path: process.argv[2] ?? "renders/cover.png" });
