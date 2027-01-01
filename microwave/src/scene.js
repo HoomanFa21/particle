@@ -139,7 +139,7 @@ function setSite(t, s) {
   oven.cut.value = mix(60, -20, smooth(13.2, 15.8, t));
   oven.roof.visible = t < 15.9;
   oven.group.visible = t < 104.4;
-  look.lamp.intensity = 560 * (1 - 0.75 * smooth(103, 104.4, t)); // the last shot is only the food
+  look.lamp.intensity = 700 * (1 - 0.75 * smooth(103, 104.4, t)); // the last shot is only the food
   setFood(t);
   const u = waves.u, still = smooth(56.4, 60.4, t);
   u.uTime.value = s;
@@ -251,18 +251,19 @@ function caption(s) {
 window.addEventListener("hf-seek", (e) => renderAt(e.detail.time));
 window.__renderAt = renderAt;
 // The Instagram cover (cover.mjs): the whole oven, door open, the slab inside half hot and half cold.
-window.__cover = ([turn, height, d, x, yy, z, shift] = [-15, 21, 79, 0.5, 8, 3, -175]) => {
+window.__cover = ([turn, height, d, x, yy, z, shift] = [8, 20, 169, 8.1, 9, 4, -175]) => {
   renderAt(filmTime(79.6));
   for (const el of document.querySelectorAll(".label, .chip, .math, .term, #caption, #overlay")) el.style.opacity = 0;
   for (const o of [waves.sheet, waves.holder, ...rings]) o.visible = false;
   oven.cut.value = 99;
   oven.roof.visible = true;
-  look.lamp.intensity = 560;
+  look.lamp.intensity = 700;
   food.u.uNatural.value = 0;
-  const front = new THREE.DirectionalLight(0xffdcb0, 1.6);
+  const front = new THREE.DirectionalLight(0xffdcb0, 2.3);
   front.position.set(-20, 30, 90);
   scene.add(front);
-  steam(3, food.group.position, 1);
+  food.group.scale.setScalar(1.22); food.group.position.y -= 0.4; food.group.rotation.y = 0.38; // the cover only: the food has to read at thumbnail size
+  steam(3, new THREE.Vector3(-1, -0.8, 0), 1);
   for (let i = 0; i < food.heat.length; i++) food.heat[i] = clamp01(food.heat[i] * 1.5 - 0.26);
   food.update();
   aim(turn, height, d, x, yy, z, shift);
