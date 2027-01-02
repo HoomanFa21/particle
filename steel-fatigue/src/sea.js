@@ -120,8 +120,8 @@ ${out}
     for (const m of shafts.children) { const i = m.userData.i; m.material.uniforms.uK.value = under * (0.10 + 0.13 * (0.5 + 0.5 * Math.sin(time * (0.25 + 0.2 * rnd(i + 7)) + i * 2.1))); }
     motes.visible = under > 0.02;
     swing.uSwing.value.set(Math.cos(phase) * swingK, Math.sin(phase) * swingK * 0.8);
-    for (let i = 0; i < COUNT; i++) { const a = rnd(i), b = rnd(i + 60), c = rnd(i + 120), x = -34 + (t - 21) * 2.5 + 13 * (a - 0.5) + 0.5 * Math.sin(time * 0.9 + i);
-      o.position.set(x, -24 + 7 * (b - 0.5) + 0.5 * Math.sin(time * 0.7 + i * 1.7), 20 + 6 * (c - 0.5)); o.rotation.set(0, 0.16 * Math.sin(time * 7 + i), 0.08 * Math.sin(time * 0.7 + i)); o.scale.setScalar(0.55 + 0.35 * b); o.updateMatrix(); fish.forEach((f) => f.setMatrixAt(i, o.matrix)); }
+    for (let i = 0; i < COUNT; i++) { const a = rnd(i), b = rnd(i + 60), c = rnd(i + 120), x = -19 + (t - 23) * 4.2 + 11 * (a - 0.5) + 0.5 * Math.sin(time * 0.9 + i);
+      o.position.set(x, -9.5 + 5 * (b - 0.5) + 0.5 * Math.sin(time * 0.7 + i * 1.7), 11 + 6 * (c - 0.5)); o.rotation.set(0, 0.16 * Math.sin(time * 7 + i), 0.08 * Math.sin(time * 0.7 + i)); o.scale.setScalar(0.55 + 0.35 * b); o.updateMatrix(); fish.forEach((f) => f.setMatrixAt(i, o.matrix)); }
     fish.forEach((f) => { f.visible = t > 20 && t < 36; f.instanceMatrix.needsUpdate = true; });
   } };
 }
