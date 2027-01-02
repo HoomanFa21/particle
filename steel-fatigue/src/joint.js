@@ -45,7 +45,7 @@ export function makeJoint(theta, length, legBelow, legAbove) {
     float ck = 0.;
     if (uCrack > .001 && wq.y < .6) {
       float a = wq.x, c = uCrack, e = clamp(1. - (a / c) * (a / c), 0., 1.);
-      float path = .016 + .026 * (vn(vec2(a * 9., 3.)) - .5) + .010 * (vn(vec2(a * 34., 8.)) - .5) + .10 * max(0., abs(a) - .25) * max(0., abs(a) - .25);
+      float path = .022 + .026 * (vn(vec2(a * 9., 3.)) - .5) + .010 * (vn(vec2(a * 34., 8.)) - .5) + .10 * max(0., abs(a) - .25) * max(0., abs(a) - .25);
       float wide = (.0030 + .025 * c * (.45 + .55 * uOpen)) * sqrt(e) * (.65 + .6 * vn(vec2(a * 24., 1.)));
       float d = abs(wq.y - path), px = fwidth(wq.y);
       ck = e > 0. ? 1. - smoothstep(wide - px * .5, wide + px * .8, d) : 0.;
@@ -113,6 +113,6 @@ export function makeJoint(theta, length, legBelow, legAbove) {
     flow.add(m);
   }
   group.add(flow);
-  const crackPoint = (a) => onLeg(AT + a / (r + BEAD), 0.016);
+  const crackPoint = (a) => onLeg(AT + a / (r + BEAD), 0.022);
   return { group, uniforms, flow, flowU, crackPoint, onLeg, onBrace, ring, reach };
 }

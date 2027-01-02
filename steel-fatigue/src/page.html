@@ -22,6 +22,7 @@
       #squeezed { top: 286px; } #squeezed span { font-size: 46px; font-weight: 800; color: #10202e; background: #f4fbfc; }
       #term { top: 212px; left: 290px; width: 500px; border-radius: 26px; padding: 4px 0 20px; background: rgba(3,18,36,.84); } #term b { display: block; font-size: 80px; font-weight: 900; line-height: 1.5; text-shadow: 0 4px 18px rgba(1,10,24,.85), 0 0 60px rgba(1,10,24,.7); }
       #term i { display: block; direction: ltr; font-style: normal; font-size: 52px; line-height: 1.1; font-weight: 700; color: #ffd083; text-shadow: 0 4px 18px rgba(1,10,24,.85); }
+      #lens { position: absolute; left: 62px; top: 585px; width: 380px; height: 380px; border-radius: 50%; border: 7px solid #ffb13d; box-shadow: 0 10px 40px rgba(1,8,20,.6); opacity: 0; filter: contrast(1.05) saturate(1.12); }
       .panel { position: absolute; left: 120px; width: 840px; border-radius: 20px; background: rgba(3,16,32,.88); opacity: 0; }
       .panel .name { position: absolute; right: 26px; direction: rtl; font-size: 32px; font-weight: 700; color: #ffd99a; white-space: nowrap; }
       .panel .name small { font-size: 29px; font-weight: 500; color: #cfe3ea; }
@@ -46,6 +47,7 @@
       <canvas id="view" width="1080" height="1920"></canvas>
       <div id="vignette"></div>
       <svg id="overlay" viewBox="0 0 1080 1920"></svg>
+      <canvas id="lens" width="380" height="380"></canvas>
       <div id="labels"></div>
       <div class="tag" id="schematic"><span>نمایش شماتیک</span></div>
       <div class="tag" id="squeezed"><span>زمان فشرده شده</span></div>
