@@ -60,7 +60,7 @@ const target = new THREE.Vector3(), right = new THREE.Vector3(), up = new THREE.
 function look(t) {
   const c = track(t); camera.position.set(c[0], c[1], c[2]); target.set(c[3], c[4], c[5]);
   const d = camera.position.distanceTo(target);
-  camera.fov = c[6]; camera.near = Math.max(0.5, d * 0.03); camera.setViewOffset(W, H, 0, LIFT, W, H); camera.lookAt(target); camera.updateMatrixWorld();
+  camera.fov = c[6]; camera.near = t > 19 && t < 23 ? 0.25 : Math.max(0.5, d * 0.03); /* close while it goes through the water */ camera.setViewOffset(W, H, 0, LIFT, W, H); camera.lookAt(target); camera.updateMatrixWorld();
   camera.matrixWorld.extractBasis(right, up, back);
   key.target.position.copy(target); key.position.copy(target).addScaledVector(right, -0.62 * d).addScaledVector(back, 0.42 * d); key.position.y += 1.05 * d;
   const s = key.shadow.camera, q = d * (d < 30 ? 0.3 : 0.42); s.left = s.bottom = -q; s.right = s.top = q; s.near = d * 0.1; s.far = d * 3; s.updateProjectionMatrix();
@@ -179,7 +179,7 @@ export function renderAt(seconds) {
   $("squeezed").style.opacity = fade(t, 56.9, 90, 0.4);
   $("term").style.opacity = fade(t, 94.3, 103.3, 0.5);
   // through the surface, and a dip inside each jump
-  const cross = Math.exp(-(((t - 20.85) / 0.24) ** 2));
+  const cross = Math.exp(-(((t - 20.6) / 0.2) ** 2));
   $("veil").style.background = t < 30 ? "#1f8a98" : "#04182c";
   $("veil").style.opacity = hook ? 0 : Math.max(cross * 0.95, 0.42 * jump(t), smooth(119.3, 119.95, s));
 
